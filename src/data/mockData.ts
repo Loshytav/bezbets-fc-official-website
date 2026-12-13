@@ -20,6 +20,7 @@ export const IMG_PLACEHOLDER = `${import.meta.env.BASE_URL}assets/aistudio/image
 // Latest Matchday, Lineup, Kit & Action Assets
 export const IMG_DENTAL_AWAY_DAY = `${import.meta.env.BASE_URL}assets/aistudio/WhatsApp_Image_2026-12-07_at_17.17.09_88a9d735.jpeg`;
 export const IMG_DENTAL_LINEUP_STAR = `${import.meta.env.BASE_URL}assets/aistudio/WhatsApp_Image_2026-12-12_at_16.15.16_8498e2b7.jpeg`;
+export const IMG_DENTAL_FULLTIME = `${import.meta.env.BASE_URL}assets/aistudio/fulltime-dental-fc-7-3-bezbets-fc.jpg`;
 export const IMG_DENTAL_LINEUP_PITCH = `${import.meta.env.BASE_URL}assets/aistudio/WhatsApp_Image_2026-12-12_at_16.10.35_ca7b6dab.jpeg`;
 
 export const IMG_NBSZ_MATCHDAY_1 = `${import.meta.env.BASE_URL}assets/aistudio/WhatsApp_Image_2026-11-30_at_18.58.22_79355214.jpeg`;
@@ -508,23 +509,26 @@ export const MATCHES: Match[] = [
     opponentShort: 'DEN',
     opponentBadge: '🦷',
     competition: 'Bulawayo Away Fixture',
-    competitionShort: 'AWAY DAY',
+    competitionShort: 'FULL TIME',
     venue: "St Columba's High School Grounds, Makokoba, Bulawayo",
     isHome: false,
     date: 'Sunday, 13 December 2026',
     time: '15:30 CAT',
     timestamp: new Date('2026-12-13T15:30:00+02:00').getTime(),
-    status: 'upcoming',
+    status: 'finished',
+    homeScore: 7,
+    awayScore: 3,
     stadiumName: "St Columba's High School Grounds",
-    round: 'Today · Kick-off 15:30HRS',
+    round: 'Full Time · Dental FC 7-3 Bezbets FC',
     ticketStatus: 'Free Entry',
-    posterImage: IMG_DENTAL_AWAY_DAY,
+    posterImage: IMG_DENTAL_FULLTIME,
     lineupPoster: IMG_DENTAL_LINEUP_STAR,
-    actionImage: IMG_NBSZ_FULLTIME,
-    possession: [61, 39],
-    shots: [16, 6],
-    shotsOnTarget: [8, 3],
-    xg: [2.42, 0.78],
+    actionImage: IMG_DENTAL_AWAY_DAY,
+    scorers: [
+      { player: 'Samuel Mcnico', minute: 54, team: 'bezbets' },
+      { player: 'Etooo', minute: 67, team: 'bezbets' },
+      { player: 'Etooo', minute: 81, team: 'bezbets' },
+    ],
   },
   {
     id: 'm-nbsz-dec6',
@@ -679,9 +683,26 @@ export const MATCHES: Match[] = [
 
 export const NEWS_ARTICLES: NewsArticle[] = [
   {
+    id: 'news-dental-fulltime',
+    title: 'Full Time at Makokoba: Dental FC 7-3 Bezbets FC',
+    kicker: 'FULL TIME · DENTAL FC 7 – 3 BEZBETS FC',
+    summary: 'Bezbets FC fought back with three second-half goals at St Columba\'s High School Grounds, but Dental FC ran out 7-3 winners on Sunday.',
+    content: [
+      "Bulawayo Bezbets FC travelled to St Columba's High School Grounds in Makokoba on Sunday 13 December 2026 and came away on the wrong side of a high-scoring 7-3 defeat to Dental FC.",
+      'Despite the scoreline, the Black & Gold never stopped fighting. Samuel Mcnico pulled one back in the 54th minute from a Kingdom Moyo assist, before Etooo struck twice, in the 67th and 81st minutes, both set up by Samuel Mcnico.',
+      'The boys will regroup, learn from the afternoon and go again. Thank you to everyone who came out and supported the team in Makokoba.',
+    ],
+    category: 'Match Report',
+    readTime: '2 min read',
+    date: '13 Dec 2026',
+    author: 'Matchday Desk',
+    image: IMG_DENTAL_FULLTIME,
+    featured: true,
+  },
+  {
     id: 'news-dental-lineup',
     title: 'Matchday Away at Makokoba: Dental FC vs Bezbets FC Starting XI & Star Kingdom Moyo',
-    kicker: 'TODAY · 15:30HRS AT ST COLUMBA’S',
+    kicker: 'MATCHDAY · 15:30HRS AT ST COLUMBA’S',
     summary: "Team Managers Lotuence Dube & Mduduzi Mashanda name a vibrant Starting XI anchored by #4 Star of the Matchday Kingdom Moyo for Sunday's clash against Dental FC.",
     content: [
       "It is Away Day in Makokoba this Sunday, 13 December 2026, as Bulawayo Bezbets FC travel to St Columba's High School Grounds to face Dental FC at 15:30HRS.",
@@ -694,7 +715,6 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     date: '13 Dec 2026',
     author: 'Bezbets FC Media Desk',
     image: IMG_DENTAL_LINEUP_STAR,
-    featured: true,
   },
   {
     id: 'news-nbsz-win',

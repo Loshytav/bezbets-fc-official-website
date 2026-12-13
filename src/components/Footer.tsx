@@ -81,7 +81,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenTickets, onOpenCart }) => 
           <ul className="space-y-2 text-neutral-400">
             <li>
               <button onClick={onOpenTickets} className="hover:text-white transition-colors text-left">
-                Away Day: Dental FC (Makokoba)
+                Latest Result: Dental FC 7-3 Bezbets FC
               </button>
             </li>
             <li><a href="#tables" className="hover:text-white transition-colors">Premier Shield Table</a></li>

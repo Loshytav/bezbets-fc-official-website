@@ -41,6 +41,10 @@ export const FixtureRibbon: React.FC<FixtureRibbonProps> = ({
   }, [nextMatch.timestamp]);
 
   const isFinished = nextMatch.status === 'finished';
+  const bezbetsGoals = nextMatch.isHome ? (nextMatch.homeScore ?? 0) : (nextMatch.awayScore ?? 0);
+  const opponentGoals = nextMatch.isHome ? (nextMatch.awayScore ?? 0) : (nextMatch.homeScore ?? 0);
+  const resultLabel = bezbetsGoals > opponentGoals ? 'Full Time · Win · 3 Pts' : bezbetsGoals === opponentGoals ? 'Full Time · Draw · 1 Pt' : 'Full Time · Defeat';
+  const resultColor = bezbetsGoals > opponentGoals ? 'text-emerald-400' : bezbetsGoals === opponentGoals ? 'text-[#F5C542]' : 'text-neutral-400';
   const bezbetsScorerText = nextMatch.scorers
     ?.filter((s) => s.team === 'bezbets')
     .map((s) => (s.minute ? `${s.player} ${s.minute}'` : s.player))
@@ -108,8 +112,8 @@ export const FixtureRibbon: React.FC<FixtureRibbonProps> = ({
         <div className="flex items-center gap-4 shrink-0">
           {isFinished ? (
             <div className="flex items-center gap-2 font-athletic font-bold text-neutral-200">
-              <span className="text-emerald-400 text-xs uppercase tracking-wider">
-                Full Time · 3 Pts
+              <span className={`${resultColor} text-xs uppercase tracking-wider`}>
+                {resultLabel}
               </span>
               {bezbetsScorerText && (
                 <span className="text-xs text-[#F5C542] font-bold">

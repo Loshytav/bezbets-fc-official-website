@@ -3,7 +3,8 @@ import { Play, ArrowUpRight, Calendar, MapPin } from 'lucide-react';
 import { NewsArticle } from '../types/football';
 import {
   SPONSOR_LOGO_IMAGE,
-  IMG_NBSZ_FULLTIME,
+  IMG_TEAM_FIELD,
+  IMG_DENTAL_FULLTIME,
   IMG_DENTAL_AWAY_DAY,
   IMG_DENTAL_LINEUP_STAR,
 } from '../data/mockData';
@@ -23,7 +24,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   onWatchVideo,
   onOpenMatchCenter,
 }) => {
-  const [posterTab, setPosterTab] = useState<'fixture' | 'lineup'>('fixture');
+  const [posterTab, setPosterTab] = useState<'result' | 'fixture' | 'lineup'>('result');
 
   return (
     <section className="bg-[#09090B] bg-dot-matrix pt-6 pb-12 sm:pb-16 border-b border-[#D4AF37]/15 relative overflow-hidden">
@@ -39,8 +40,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           {/* Main Feature Headline Card (col-span-8) */}
           <div className="lg:col-span-8 group relative rounded-xl overflow-hidden bg-[#121216] border border-[#D4AF37]/25 flex flex-col justify-end min-h-[460px] sm:min-h-[540px] shadow-2xl">
             <img
-              src={IMG_NBSZ_FULLTIME}
-              alt="Bezbets FC Black and Gold Squad 0-2 Away Win"
+              src={IMG_TEAM_FIELD}
+              alt="Bezbets FC in action away at Dental FC"
               referrerPolicy="no-referrer"
               className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
             />
@@ -92,42 +93,41 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <div className="bg-[#131318] rounded-xl border border-[#D4AF37]/25 p-4 shadow-lg space-y-3">
               <div className="flex items-center justify-between pb-2 border-b border-white/10">
                 <span className="font-athletic text-lg font-black uppercase tracking-tight text-white">
-                  Away Day · <span className="text-[#F5C542]">Dental FC</span>
+                  Full Time · <span className="text-[#F5C542]">Dental FC 7-3</span>
                 </span>
                 <span className="text-[11px] font-bold uppercase text-[#F5C542] flex items-center gap-1 tabular-nums">
                   <Calendar className="w-3.5 h-3.5" />
-                  13 Dec · 15:30
+                  13 Dec · Final
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-1 p-1 bg-[#0B0B0F] rounded-md border border-white/10">
-                <button
-                  onClick={() => setPosterTab('fixture')}
-                  className={`py-1.5 text-[11px] font-bold uppercase tracking-wider rounded transition-colors whitespace-nowrap shrink-0 ${
-                    posterTab === 'fixture'
-                      ? 'bg-[#D4AF37] text-[#09090B]'
-                      : 'text-neutral-400 hover:text-white'
-                  }`}
-                >
-                  Matchday Info
-                </button>
-                <button
-                  onClick={() => setPosterTab('lineup')}
-                  className={`py-1.5 text-[11px] font-bold uppercase tracking-wider rounded transition-colors whitespace-nowrap shrink-0 ${
-                    posterTab === 'lineup'
-                      ? 'bg-[#D4AF37] text-[#09090B]'
-                      : 'text-neutral-400 hover:text-white'
-                  }`}
-                >
-                  Starting XI
-                </button>
+              <div className="grid grid-cols-3 gap-1 p-1 bg-[#0B0B0F] rounded-md border border-white/10">
+                {([
+                  ['result', 'Final Result'],
+                  ['fixture', 'Matchday'],
+                  ['lineup', 'Starting XI'],
+                ] as const).map(([key, label]) => (
+                  <button
+                    key={key}
+                    onClick={() => setPosterTab(key)}
+                    className={`py-1.5 text-[11px] font-bold uppercase tracking-wider rounded transition-colors whitespace-nowrap shrink-0 ${
+                      posterTab === key
+                        ? 'bg-[#D4AF37] text-[#09090B]'
+                        : 'text-neutral-400 hover:text-white'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
               </div>
 
               <div className="rounded-lg overflow-hidden border border-[#D4AF37]/20 bg-[#0A0A0D]">
                 <img
-                  src={posterTab === 'fixture' ? IMG_DENTAL_AWAY_DAY : IMG_DENTAL_LINEUP_STAR}
+                  src={posterTab === 'result' ? IMG_DENTAL_FULLTIME : posterTab === 'fixture' ? IMG_DENTAL_AWAY_DAY : IMG_DENTAL_LINEUP_STAR}
                   alt={
-                    posterTab === 'fixture'
+                    posterTab === 'result'
+                      ? 'Full time: Dental FC 7-3 Bezbets FC, Sunday 13 December 2026'
+                      : posterTab === 'fixture'
                       ? "Dental FC vs Bezbets FC Sunday 13 December 15:30HRS St Columba's High School Grounds"
                       : 'Bezbets FC Starting Lineup vs Dental FC featuring Star of the Matchday Kingdom Moyo'
                   }
@@ -190,16 +190,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         <div className="mt-8 grid grid-cols-2 md:grid-cols-4 gap-4 p-5 rounded-xl bg-[#131318] border border-[#D4AF37]/20 shadow-lg items-center">
           <div className="space-y-0.5 border-r border-white/10 pr-4 last:border-0">
             <div className="text-[11px] font-bold uppercase tracking-wider text-neutral-400">
-              Next Match (Today)
+              Latest Result
             </div>
             <div className="font-athletic text-xl font-black text-[#F5C542] tabular-nums truncate">
-              vs Dental FC · 15:30 <span className="text-xs font-semibold text-neutral-400">Makokoba</span>
+              Dental 7 - 3 Bezbets <span className="text-xs font-semibold text-neutral-400">Makokoba</span>
             </div>
           </div>
 
           <div className="space-y-0.5 border-r border-white/10 pr-4 last:border-0">
             <div className="text-[11px] font-bold uppercase tracking-wider text-neutral-400">
-              Last Match Result
+              Previous Result
             </div>
             <div className="font-athletic text-xl font-black text-white tabular-nums truncate">
               NBSZ 0 - 2 Bezbets <span className="text-xs font-semibold text-[#D4AF37]">Black &amp; Gold</span>
