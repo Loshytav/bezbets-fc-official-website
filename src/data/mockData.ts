@@ -13,51 +13,51 @@ import imgMcNico from '../assets/images/player_mcnicosamuel_1794611798789.jpg';
 import imgStewart from '../assets/images/player_stewart_mhaka_1794611798698.jpg';
 import imgDion from '../assets/images/player_sibanda_dion_1794611792925.jpg';
 
-export const CLUB_CREST_IMAGE = '/assets/aistudio/WhatsApp_Image_2026-11-13_at_18.19.17_cf5f910e.jpeg';
-export const SPONSOR_LOGO_IMAGE = '/assets/aistudio/0x0_82b56eda.png';
-export const IMG_PLACEHOLDER = '/assets/aistudio/image_631ed86d.png';
+export const CLUB_CREST_IMAGE = `${import.meta.env.BASE_URL}assets/aistudio/WhatsApp_Image_2026-11-13_at_18.19.17_cf5f910e.jpeg`;
+export const SPONSOR_LOGO_IMAGE = `${import.meta.env.BASE_URL}assets/aistudio/0x0_82b56eda.png`;
+export const IMG_PLACEHOLDER = `${import.meta.env.BASE_URL}assets/aistudio/image_631ed86d.png`;
 
 // Latest Matchday, Lineup, Kit & Action Assets
-export const IMG_DENTAL_AWAY_DAY = '/assets/aistudio/WhatsApp_Image_2026-12-07_at_17.17.09_88a9d735.jpeg';
-export const IMG_DENTAL_LINEUP_STAR = '/assets/aistudio/WhatsApp_Image_2026-12-12_at_16.15.16_8498e2b7.jpeg';
-export const IMG_DENTAL_LINEUP_PITCH = '/assets/aistudio/WhatsApp_Image_2026-12-12_at_16.10.35_ca7b6dab.jpeg';
+export const IMG_DENTAL_AWAY_DAY = `${import.meta.env.BASE_URL}assets/aistudio/WhatsApp_Image_2026-12-07_at_17.17.09_88a9d735.jpeg`;
+export const IMG_DENTAL_LINEUP_STAR = `${import.meta.env.BASE_URL}assets/aistudio/WhatsApp_Image_2026-12-12_at_16.15.16_8498e2b7.jpeg`;
+export const IMG_DENTAL_LINEUP_PITCH = `${import.meta.env.BASE_URL}assets/aistudio/WhatsApp_Image_2026-12-12_at_16.10.35_ca7b6dab.jpeg`;
 
-export const IMG_NBSZ_MATCHDAY_1 = '/assets/aistudio/WhatsApp_Image_2026-11-30_at_18.58.22_79355214.jpeg';
-export const IMG_NBSZ_MATCHDAY_2 = '/assets/aistudio/WhatsApp_Image_2026-12-06_at_13.09.01_b9f1309b.jpeg';
-export const IMG_NBSZ_LINEUP = '/assets/aistudio/WhatsApp_Image_2026-12-06_at_13.35.54_30b2fd79.jpeg';
-export const IMG_NBSZ_GAME_ON = '/assets/aistudio/WhatsApp_Image_2026-12-06_at_19.03.21_427ab90b.jpeg';
-export const IMG_NBSZ_ATTACK = '/assets/aistudio/WhatsApp_Image_2026-12-06_at_19.03.30_99fb84b7.jpeg';
-export const IMG_NBSZ_MOMENTS = '/assets/aistudio/WhatsApp_Image_2026-12-06_at_19.03.38_4edf4945.jpeg';
-export const IMG_NBSZ_FULLTIME = '/assets/aistudio/WhatsApp_Image_2026-12-06_at_19.03.53_2d799d3f.jpeg';
+export const IMG_NBSZ_MATCHDAY_1 = `${import.meta.env.BASE_URL}assets/aistudio/WhatsApp_Image_2026-11-30_at_18.58.22_79355214.jpeg`;
+export const IMG_NBSZ_MATCHDAY_2 = `${import.meta.env.BASE_URL}assets/aistudio/WhatsApp_Image_2026-12-06_at_13.09.01_b9f1309b.jpeg`;
+export const IMG_NBSZ_LINEUP = `${import.meta.env.BASE_URL}assets/aistudio/WhatsApp_Image_2026-12-06_at_13.35.54_30b2fd79.jpeg`;
+export const IMG_NBSZ_GAME_ON = `${import.meta.env.BASE_URL}assets/aistudio/WhatsApp_Image_2026-12-06_at_19.03.21_427ab90b.jpeg`;
+export const IMG_NBSZ_ATTACK = `${import.meta.env.BASE_URL}assets/aistudio/WhatsApp_Image_2026-12-06_at_19.03.30_99fb84b7.jpeg`;
+export const IMG_NBSZ_MOMENTS = `${import.meta.env.BASE_URL}assets/aistudio/WhatsApp_Image_2026-12-06_at_19.03.38_4edf4945.jpeg`;
+export const IMG_NBSZ_FULLTIME = `${import.meta.env.BASE_URL}assets/aistudio/WhatsApp_Image_2026-12-06_at_19.03.53_2d799d3f.jpeg`;
 
-export const IMG_BLACK_GOLD_KIT = '/assets/aistudio/WhatsApp_Image_2026-11-28_at_19.10.52_ecb7c9e8.jpeg';
+export const IMG_BLACK_GOLD_KIT = `${import.meta.env.BASE_URL}assets/aistudio/WhatsApp_Image_2026-11-28_at_19.10.52_ecb7c9e8.jpeg`;
 
-export const IMG_MPILO_POSTER = '/assets/aistudio/WhatsApp_Image_2026-11-27_at_12.44.28_96c20ab0.jpeg';
-export const IMG_MPILO_LINEUP_PITCH = '/assets/aistudio/WhatsApp_Image_2026-11-28_at_09.20.29_c34f9ee2.jpeg';
-export const IMG_MPILO_LINEUP_LIST = '/assets/aistudio/WhatsApp_Image_2026-11-28_at_09.21.09_f0aba0d7.jpeg';
-export const IMG_MPILO_FULLTIME = '/assets/aistudio/WhatsApp_Image_2026-11-29_at_18.52.43_b5c330f9.jpeg';
+export const IMG_MPILO_POSTER = `${import.meta.env.BASE_URL}assets/aistudio/WhatsApp_Image_2026-11-27_at_12.44.28_96c20ab0.jpeg`;
+export const IMG_MPILO_LINEUP_PITCH = `${import.meta.env.BASE_URL}assets/aistudio/WhatsApp_Image_2026-11-28_at_09.20.29_c34f9ee2.jpeg`;
+export const IMG_MPILO_LINEUP_LIST = `${import.meta.env.BASE_URL}assets/aistudio/WhatsApp_Image_2026-11-28_at_09.21.09_f0aba0d7.jpeg`;
+export const IMG_MPILO_FULLTIME = `${import.meta.env.BASE_URL}assets/aistudio/WhatsApp_Image_2026-11-29_at_18.52.43_b5c330f9.jpeg`;
 
-export const IMG_BEZBETS_A_VS_B = '/assets/aistudio/WhatsApp_Image_2026-11-17_at_16.08.30_2a3aaf8e.jpeg';
+export const IMG_BEZBETS_A_VS_B = `${import.meta.env.BASE_URL}assets/aistudio/WhatsApp_Image_2026-11-17_at_16.08.30_2a3aaf8e.jpeg`;
 
-export const IMG_UPCOMING_POSTER = '/assets/aistudio/UPCOMING_FIXTURE_420d7331.jpeg';
-export const IMG_ENTUMBANE_FULLTIME = '/assets/aistudio/WhatsApp_Image_2026-11-15_at_18.37.56_21856790.jpeg';
+export const IMG_UPCOMING_POSTER = `${import.meta.env.BASE_URL}assets/aistudio/UPCOMING_FIXTURE_420d7331.jpeg`;
+export const IMG_ENTUMBANE_FULLTIME = `${import.meta.env.BASE_URL}assets/aistudio/WhatsApp_Image_2026-11-15_at_18.37.56_21856790.jpeg`;
 export const IMG_TEAM_FIELD = imgTeamFieldEnhanced;
 export const IMG_FIRST_XI_SAVEMORE = imgFirstXiEnhanced;
-export const IMG_PREVIOUS_POSTER = '/assets/aistudio/PREVIOUS_FIXTURES_5b492a43.jpeg';
+export const IMG_PREVIOUS_POSTER = `${import.meta.env.BASE_URL}assets/aistudio/PREVIOUS_FIXTURES_5b492a43.jpeg`;
 export const IMG_TEAM_MEETING = imgTeamMeetingEnhanced;
-export const IMG_RESULT_4_2 = '/assets/aistudio/RESULTS_2_52133427.jpeg';
-export const IMG_RESULT_3_2 = '/assets/aistudio/RESULTS_22e767e9.jpeg';
+export const IMG_RESULT_4_2 = `${import.meta.env.BASE_URL}assets/aistudio/RESULTS_2_52133427.jpeg`;
+export const IMG_RESULT_3_2 = `${import.meta.env.BASE_URL}assets/aistudio/RESULTS_22e767e9.jpeg`;
 
 // Real First Team Player Assets (Official Bezbets FC Cards & Enhanced Match Kits)
-export const IMG_ELIAS = '/assets/aistudio/WhatsApp_Image_2026-11-21_at_09.50.43_720a3a79.jpeg';
+export const IMG_ELIAS = `${import.meta.env.BASE_URL}assets/aistudio/WhatsApp_Image_2026-11-21_at_09.50.43_720a3a79.jpeg`;
 export const IMG_VICTORY = imgVictory;
 export const IMG_WILLARD = imgWillard;
-export const IMG_MICHAEL = '/assets/aistudio/WhatsApp_Image_2026-11-22_at_08.48.59_2173919a.jpeg';
+export const IMG_MICHAEL = `${import.meta.env.BASE_URL}assets/aistudio/WhatsApp_Image_2026-11-22_at_08.48.59_2173919a.jpeg`;
 export const IMG_PRINCE = imgPrince;
 export const IMG_KINGDOM = imgKingdom;
 export const IMG_TAFADZWA = imgTafadzwa;
 export const IMG_MCNICO = imgMcNico;
-export const IMG_MOSES = '/assets/aistudio/WhatsApp_Image_2026-11-28_at_09.27.04_cb6390b5.jpeg';
+export const IMG_MOSES = `${import.meta.env.BASE_URL}assets/aistudio/WhatsApp_Image_2026-11-28_at_09.27.04_cb6390b5.jpeg`;
 export const IMG_STEWART = imgStewart;
 export const IMG_DION = imgDion;
 
