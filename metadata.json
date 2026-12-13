@@ -1,0 +1,6 @@
+{
+  "name": "Bezbets FC - Official Club Website",
+  "description": "The official website of Bezbets FC. Get the latest news, live match center, fixtures, results, squad profiles, BEZ+ video streaming, tickets, and official merchandise.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
