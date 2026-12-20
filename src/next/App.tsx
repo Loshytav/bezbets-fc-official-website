@@ -59,7 +59,7 @@ function Top({ solid }: { solid: boolean }) {
         <a href="#live">BEZ TV</a>
         <a href="#gallery">Gallery</a>
       </nav>
-      <a className="livepill" href="#live"><span className="dot" />Watch live</a>
+      <a className="livepill" href="#live"><span className="dot" />{nextMatch ? 'Watch live' : 'Watch replay'}</a>
     </header>
   );
 }
@@ -84,7 +84,7 @@ function buildSlides(): Slide[] {
     s.push({
       key: 'last', label: `Full time · ${last.isHome ? `Bezbets ${score} ${last.opponent}` : `${last.opponent} ${score} Bezbets`}`,
       lines: won ? [['ANOTHER', 'white'], ['WIN FOR', 'gold'], ['THE RED.', 'white']] : [['WE REGROUP.', 'white'], ['WE RISE.', 'gold'], ['WE GO AGAIN.', 'white']],
-      text: last.scorers?.length ? `Bezbets goals: ${last.scorers.filter((g) => g.team === 'bezbets').map((g) => `${g.player}${g.minute ? ` ${g.minute}'` : ''}`).join(', ')}.` : 'Read the full match report.',
+      text: last.scorers?.length ? `Bezbets goals: ${last.scorers.filter((g) => g.team === 'bezbets').map((g) => `${g.player}${g.minute ? ` ${g.minute}'` : ''}`).join(', ')}.` : `${us > them ? 'Three points for the red.' : us === them ? 'A point on the board.' : 'Not our day.'} Thank you to every supporter who came out and everyone who watched the stream.`,
       cut: 'cut/hero-kingdom.webp', word: score, cta: ['Match report', '#news'], cta2: ['All results', '#matches'],
     });
   }
@@ -158,7 +158,7 @@ function Hero({ onStory }: { onStory: (s: Story) => void }) {
         </button>
         <a className="f-card" href="#live">
           <div className="img"><img src={YT_THUMB} alt="" onError={(e) => { (e.target as HTMLImageElement).src = asset2('team-field.jpg'); }} /><span className="play" /></div>
-          <div className="t"><h4>Watch: Bezbets v {nextMatch?.opponent.replace(/ FC$/, '') ?? 'live'}</h4><span className="more">Live on BEZ TV</span></div>
+          <div className="t"><h4>{nextMatch ? `Watch: Bezbets v ${nextMatch.opponent.replace(/ FC$/, '')}` : `Replay: Bezbets v ${results[0]?.opponent.replace(/ FC$/, '') ?? ''}`}</h4><span className="more">{nextMatch ? 'Live on BEZ TV' : 'Watch on BEZ TV'}</span></div>
         </a>
         <a className="f-sq" href="#gallery"><Camera size={18} /><span>Team<br />archive</span></a>
       </motion.div>
@@ -368,7 +368,19 @@ function Matches() {
               </div>
             </div>
           </motion.div>
-        ) : <div />}
+        ) : (
+          <motion.div className="next" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.9, ease }}>
+            <div className="bg"><img src={asset2('team-field.jpg')} alt="" /></div>
+            <div className="label gold">Next fixture</div>
+            <div className="vs">
+              <div className="club"><img src={CREST} alt="Bezbets FC crest" /><b>Bezbets FC</b></div>
+              <div className="vsmark">VS</div>
+              <div className="club"><span style={{ display: 'grid', placeItems: 'center', width: 124, height: 124, margin: '0 auto', border: '2px dashed rgba(217,178,95,.5)', borderRadius: '50%', fontSize: 44, fontWeight: 900, color: 'var(--gold)' }}>?</span><b>To be confirmed</b></div>
+            </div>
+            <div className="row"><p style={{ color: 'rgba(255,255,255,.8)', maxWidth: '40ch' }}>The next opponent, date and venue will be announced here. Follow the club on social media for the latest.</p>
+              <a className="btn gold" href="#news">Latest news<Arrow /></a></div>
+          </motion.div>
+        )}
         <div className="results">
           {results.slice(0, 6).map((r, k) => {
             const us = ourGoals(r), them = theirGoals(r);
@@ -396,9 +408,18 @@ function Live() {
     <section className="sec" id="live">
       <div className="live">
         <div>
-          <span className="badge-live"><span className="dot" />BEZ TV live</span>
-          <h2 className="display">Can't make it?<br /><span className="gold">Watch it here.</span></h2>
-          <p>Bezbets FC v {nextMatch?.opponent ?? 'our next opponent'} streams live from kick-off. The player shows the countdown until we go live.</p>
+          <span className="badge-live"><span className="dot" />{nextMatch ? 'BEZ TV live' : 'BEZ TV replay'}</span>
+          {nextMatch ? (
+            <>
+              <h2 className="display">Can't make it?<br /><span className="gold">Watch it here.</span></h2>
+              <p>Bezbets FC v {nextMatch.opponent} streams live from kick-off. The player shows the countdown until we go live.</p>
+            </>
+          ) : (
+            <>
+              <h2 className="display">Missed it?<br /><span className="gold">Watch it back.</span></h2>
+              <p>The full stream of Bezbets FC v {results[0]?.opponent} is here to watch again.</p>
+            </>
+          )}
           <div className="ctas">
             <a className="btn red" href={LIVE_URL} target="_blank" rel="noopener noreferrer">Open on YouTube<Arrow /></a>
           </div>

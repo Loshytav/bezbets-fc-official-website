@@ -21,6 +21,7 @@ export const IMG_PLACEHOLDER = `${import.meta.env.BASE_URL}assets/aistudio/image
 export const IMG_DENTAL_AWAY_DAY = `${import.meta.env.BASE_URL}assets/aistudio/WhatsApp_Image_2026-12-07_at_17.17.09_88a9d735.jpeg`;
 export const IMG_DENTAL_LINEUP_STAR = `${import.meta.env.BASE_URL}assets/aistudio/WhatsApp_Image_2026-12-12_at_16.15.16_8498e2b7.jpeg`;
 export const IMG_DENTAL_FULLTIME = `${import.meta.env.BASE_URL}assets/aistudio/fulltime-dental-fc-7-3-bezbets-fc.jpg`;
+export const IMG_EASTERN_FULLTIME = `${import.meta.env.BASE_URL}assets/aistudio/fulltime-bezbets-0-1-eastern-fc-20-dec.jpg`;
 export const IMG_EASTERN_HOME_DAY = `${import.meta.env.BASE_URL}assets/aistudio/home-fixture-eastern-fc-vs-bezbets-20-dec.jpg`;
 export const YOUTUBE_LIVE_ID = 'KTj010WoimE';
 export const YOUTUBE_LIVE_URL = 'https://www.youtube.com/live/KTj010WoimE';
@@ -513,17 +514,19 @@ export const MATCHES: Match[] = [
     opponentShort: 'EAS',
     opponentBadge: '🛡️',
     competition: 'Bulawayo Home Fixture',
-    competitionShort: 'HOME DAY',
+    competitionShort: 'FULL TIME',
     venue: 'Raylton Recreation Club, Bulawayo',
     isHome: true,
     date: 'Sunday, 20 December 2026',
     time: '16:00 CAT',
     timestamp: new Date('2026-12-20T16:00:00+02:00').getTime(),
-    status: 'upcoming',
+    status: 'finished',
+    homeScore: 0,
+    awayScore: 1,
     stadiumName: 'Raylton Recreation Club',
-    round: 'Home Day · Bezbets FC vs Eastern FC · Live on YouTube',
+    round: 'Full Time · Bezbets FC 0-1 Eastern FC',
     ticketStatus: 'Free Entry',
-    posterImage: IMG_EASTERN_HOME_DAY,
+    posterImage: IMG_EASTERN_FULLTIME,
     actionImage: IMG_EASTERN_HOME_DAY,
   },
   {
@@ -706,6 +709,24 @@ export const MATCHES: Match[] = [
 
 export const NEWS_ARTICLES: NewsArticle[] = [
   {
+    id: 'news-eastern-fulltime',
+    title: 'Full Time at Raylton: Bezbets FC 0-1 Eastern FC',
+    kicker: 'FULL TIME · BEZBETS FC 0 – 1 EASTERN FC',
+    summary: 'A narrow home defeat at Raylton Recreation Club. Eastern FC took the points with the only goal of the game on Sunday.',
+    content: [
+      'Bulawayo Bezbets FC were beaten 1-0 by Eastern FC at Raylton Recreation Club on Sunday 20 December 2026, in front of their own supporters and a live audience on YouTube.',
+      'Back in the red home kit, the boys pushed for an equaliser but could not find a way through, and Eastern FC held on to take the points.',
+      'Thank you to every supporter who came out to Raylton and to everyone who followed the stream. The team will regroup, learn from the afternoon and go again.',
+      'Missed the game? The full match stream is still available on YouTube: https://www.youtube.com/live/KTj010WoimE',
+    ],
+    category: 'Match Report',
+    readTime: '2 min read',
+    date: '20 Dec 2026',
+    author: 'Matchday Desk',
+    image: IMG_EASTERN_FULLTIME,
+    featured: true,
+  },
+  {
     id: 'news-eastern-homeday',
     title: 'Home Day: Bezbets FC host Eastern FC at Raylton, live on YouTube',
     kicker: 'HOME DAY · SUN 20 DEC · 16:00HRS',
@@ -720,7 +741,6 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     date: '20 Dec 2026',
     author: 'Matchday Desk',
     image: IMG_EASTERN_HOME_DAY,
-    featured: true,
   },
   {
     id: 'news-dental-fulltime',
