@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, animate, motion, useInView, useMotionValue, useSpring, useTransform } from 'motion/react';
 import { ArrowLeft, ArrowRight, CalendarDays, Camera, Clock, MapPin, ShieldCheck, Target, Trophy, Tv, Users, X } from 'lucide-react';
-import { asset, asset2, LIVE_EMBED, LIVE_URL, nextMatch, ourGoals, record, results, squad, stories, theirGoals } from './data';
+import { asset, asset2, BASE, LIVE_EMBED, LIVE_URL, nextMatch, ourGoals, record, results, squad, stories, theirGoals } from './data';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const CREST = asset('bez_red_cut.png');
-const CLASSIC = '../';
+const CLASSIC = `${BASE}classic/`;
 const MAPS = 'https://www.google.com/maps/search/?api=1&query=Raylton+Sports+Club+Bulawayo';
 const YT_THUMB = `https://i.ytimg.com/vi/${LIVE_EMBED.split('/embed/')[1]?.split('?')[0]}/hqdefault.jpg`;
 type Player = (typeof squad)[number];

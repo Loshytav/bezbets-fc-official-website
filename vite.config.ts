@@ -5,13 +5,15 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-    base: './',
+    // GitHub Pages serves the site from /bezbets-fc-official-website/; absolute paths there let
+    // both the main page and /classic/ find the same assets.
+    base: process.env.GITHUB_ACTIONS ? '/bezbets-fc-official-website/' : './',
     plugins: [react(), tailwindcss()],
     build: {
       rollupOptions: {
         input: {
           main: path.resolve(__dirname, 'index.html'),
-          next: path.resolve(__dirname, 'next/index.html'),
+          classic: path.resolve(__dirname, 'classic/index.html'),
         },
       },
     },
