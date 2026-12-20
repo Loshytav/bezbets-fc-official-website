@@ -5,6 +5,10 @@ import type { Match } from '../types/football';
 /** Paths in the shared data are written for the site root; this page lives one folder down. */
 export const fix = (u?: string) => (!u ? '' : u.startsWith('./') ? '../' + u.slice(2) : u);
 export const asset = (p: string) => `${import.meta.env.DEV ? '/' : '../'}assets/next/${p}`;
+export const asset2 = (p: string) => `${import.meta.env.DEV ? '/' : '../'}assets/next2/${p}`;
+
+/** Cut-outs made from the December 2026 photo set; they take priority over the older ones. */
+const NEW_CUTS = ['p-tino', 'p-nigel', 'p-mandla', 'p-leeroy', 'p-diony', 'p-kingsley', 'p-mduduzi', 'p-michael', 'p-elias', 'p-moses'];
 
 export const LIVE_EMBED = YOUTUBE_LIVE_EMBED;
 export const LIVE_URL = YOUTUBE_LIVE_URL;
@@ -28,8 +32,9 @@ export const record = results.reduce(
 
 export const squad = PLAYERS.filter((p) => !p.isCoach).map((p) => ({
   ...p,
-  cutout: PLAYER_CUTOUTS[p.id] ? fix(PLAYER_CUTOUTS[p.id]) : '',
+  cutout: NEW_CUTS.includes(p.id) ? asset2(`cut/${p.id}.webp`) : PLAYER_CUTOUTS[p.id] ? fix(PLAYER_CUTOUTS[p.id]) : '',
   photo: p.isPlaceholderPhoto ? '' : fix(p.image),
 }));
 
+export { COACHING_STAFF } from '../data/mockData';
 export const stories = NEWS_ARTICLES.map((a) => ({ ...a, image: fix(a.image) }));

@@ -1,420 +1,565 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
-import { asset, LIVE_EMBED, LIVE_URL, nextMatch, ourGoals, record, results, SPONSOR, squad, stories, theirGoals } from './data';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, animate, motion, useInView, useMotionValue, useSpring, useTransform } from 'motion/react';
+import { ArrowLeft, ArrowRight, CalendarDays, Camera, Clock, MapPin, ShieldCheck, Target, Trophy, Tv, Users, X } from 'lucide-react';
+import { asset, asset2, LIVE_EMBED, LIVE_URL, nextMatch, ourGoals, record, results, squad, stories, theirGoals } from './data';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const CREST = asset('bez_red_cut.png');
 const CLASSIC = '../';
-type Squad = (typeof squad)[number];
+const MAPS = 'https://www.google.com/maps/search/?api=1&query=Raylton+Sports+Club+Bulawayo';
+const YT_THUMB = `https://i.ytimg.com/vi/${LIVE_EMBED.split('/embed/')[1]?.split('?')[0]}/hqdefault.jpg`;
+type Player = (typeof squad)[number];
 type Story = (typeof stories)[number];
 
-/* ---------------- matchday clock ---------------- */
+/* ---------- helpers ---------- */
 function useNow() {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
   return now;
 }
-
-function Digit({ value }: { value: string }) {
+function splitName(n: string) {
+  const parts = n.trim().split(/\s+/);
+  if (parts.length === 1) return { first: '', last: parts[0] };
+  return { first: parts.slice(0, -1).join(' '), last: parts[parts.length - 1] };
+}
+function CountUp({ to }: { to: number }) {
+  const ref = useRef<HTMLElement>(null);
+  const inView = useInView(ref, { once: true, margin: '-60px' });
+  const [v, setV] = useState(0);
+  useEffect(() => { if (!inView) return; const c = animate(0, to, { duration: 1.4, ease, onUpdate: (x) => setV(Math.round(x)) }); return () => c.stop(); }, [inView, to]);
+  return <b ref={ref}>{v}</b>;
+}
+function Countdown({ at }: { at: number }) {
+  const now = useNow();
+  const d = at - now;
+  if (d <= 0 && d > -2 * 3600e3) return <div className="count is-live"><div><b>LIVE</b><span>now</span></div></div>;
+  if (d <= -2 * 3600e3) return <div className="count"><div><b>FT</b><span>full time</span></div></div>;
+  const s = Math.floor(d / 1000);
+  const p: [number, string][] = [[Math.floor(s / 86400), 'days'], [Math.floor((s % 86400) / 3600), 'hrs'], [Math.floor((s % 3600) / 60), 'min'], [s % 60, 'sec']];
   return (
-    <span className="num" aria-hidden>
-      <AnimatePresence mode="popLayout" initial={false}>
-        <motion.span key={value} style={{ display: 'inline-block' }}
-          initial={{ y: '-60%', opacity: 0, filter: 'blur(6px)' }}
-          animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }}
-          exit={{ y: '60%', opacity: 0, filter: 'blur(6px)' }}
-          transition={{ duration: 0.5, ease }}>
-          {value}
-        </motion.span>
-      </AnimatePresence>
-    </span>
+    <div className="count" role="timer" aria-label="Time to kick-off">
+      {(p[0][0] ? p : p.slice(1)).map(([v, l]) => <div key={l}><b>{String(v).padStart(2, '0')}</b><span>{l}</span></div>)}
+    </div>
+  );
+}
+const Arrow = () => <span className="ar"><ArrowRight size={16} /></span>;
+
+/* ---------- top bar ---------- */
+function Top({ solid }: { solid: boolean }) {
+  return (
+    <header className={`top ${solid ? 'solid' : ''}`}>
+      <a className="brand" href="#top" aria-label="Bezbets FC home">
+        <img src={CREST} alt="" />
+        <span><b>BEZBETS</b><span>FC</span></span>
+      </a>
+      <nav className="tabs" aria-label="Main">
+        <a href="#news">Latest news</a>
+        <a href="#matches">Matches</a>
+        <a href="#squad">Squad</a>
+        <a href="#live">BEZ TV</a>
+        <a href="#gallery">Gallery</a>
+      </nav>
+      <a className="livepill" href="#live"><span className="dot" />Watch live</a>
+    </header>
   );
 }
 
-function Clock({ kickoff }: { kickoff: number }) {
-  const now = useNow();
-  const diff = kickoff - now;
-  if (diff <= 0 && diff > -2 * 3600e3) return <div className="clock"><span className="state">Live now</span></div>;
-  if (diff <= -2 * 3600e3) return <div className="clock"><span className="state">Full time</span></div>;
-  const s = Math.floor(diff / 1000);
-  const parts: [number, string][] = [[Math.floor(s / 86400), 'days'], [Math.floor((s % 86400) / 3600), 'hours'], [Math.floor((s % 3600) / 60), 'minutes'], [s % 60, 'seconds']];
-  const shown = parts[0][0] === 0 ? parts.slice(1) : parts;
+/* ---------- hero slider ---------- */
+type Slide = { key: string; label: string; lines: [string, 'gold' | 'white'][]; text: string; cut: string; word: string; cta: [string, string]; cta2: [string, string] };
+function buildSlides(): Slide[] {
+  const last = results[0];
+  const s: Slide[] = [];
+  if (nextMatch) {
+    const t = new Date(nextMatch.timestamp).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Harare' });
+    s.push({
+      key: 'next', label: `${nextMatch.isHome ? 'Home day' : 'Away day'} · ${nextMatch.opponent}`,
+      lines: nextMatch.isHome ? [['RAYLTON', 'gold'], ['GOES RED', 'gold'], ['THIS SUNDAY.', 'white']] : [['ON THE', 'gold'], ['ROAD', 'gold'], ['AGAIN.', 'white']],
+      text: `Bezbets FC v ${nextMatch.opponent}, kick-off ${t} at ${nextMatch.stadiumName}. Free entry, or watch every minute live on YouTube.`,
+      cut: 'cut/hero-mavado.webp', word: 'MATCHDAY', cta: ['Watch live', '#live'], cta2: ['Match centre', '#matches'],
+    });
+  }
+  if (last) {
+    const us = ourGoals(last), them = theirGoals(last), won = us > them;
+    const score = last.isHome ? `${last.homeScore}–${last.awayScore}` : `${last.homeScore}–${last.awayScore}`;
+    s.push({
+      key: 'last', label: `Full time · ${last.isHome ? `Bezbets ${score} ${last.opponent}` : `${last.opponent} ${score} Bezbets`}`,
+      lines: won ? [['ANOTHER', 'white'], ['WIN FOR', 'gold'], ['THE RED.', 'white']] : [['WE REGROUP.', 'white'], ['WE RISE.', 'gold'], ['WE GO AGAIN.', 'white']],
+      text: last.scorers?.length ? `Bezbets goals: ${last.scorers.filter((g) => g.team === 'bezbets').map((g) => `${g.player}${g.minute ? ` ${g.minute}'` : ''}`).join(', ')}.` : 'Read the full match report.',
+      cut: 'cut/hero-kingdom.webp', word: score, cta: ['Match report', '#news'], cta2: ['All results', '#matches'],
+    });
+  }
+  s.push({
+    key: 'squad', label: 'Squad 2026', lines: [['THE BOYS', 'gold'], ['IN RED.', 'white']],
+    text: 'Bulawayo Bezbets FC is a social football club from Bulawayo, founded in 2026. Meet the players behind the shirt.',
+    cut: 'cut/hero-mandla.webp', word: 'BEZBETS', cta: ['Meet the squad', '#squad'], cta2: ['Gallery', '#gallery'],
+  });
+  return s;
+}
+const SLIDE_MS = 8000;
+
+function Hero({ onStory }: { onStory: (s: Story) => void }) {
+  const slides = useMemo(buildSlides, []);
+  const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+  useEffect(() => { if (paused) return; const t = setTimeout(() => setI((v) => (v + 1) % slides.length), SLIDE_MS); return () => clearTimeout(t); }, [i, paused, slides.length]);
+  useEffect(() => { const f = () => setPaused(document.hidden); document.addEventListener('visibilitychange', f); return () => document.removeEventListener('visibilitychange', f); }, []);
+  const mx = useMotionValue(0), my = useMotionValue(0);
+  const sx = useSpring(mx, { stiffness: 60, damping: 18 }), sy = useSpring(my, { stiffness: 60, damping: 18 });
+  const pX = useTransform(sx, (v) => v * -26), wX = useTransform(sx, (v) => v * 40), fX = useTransform(sx, (v) => v * 14), fY = useTransform(sy, (v) => v * 10);
+  const sl = slides[i];
   return (
-    <div className="clock" role="timer" aria-label={`Kick-off in ${shown.map(([v, l]) => `${v} ${l}`).join(', ')}`}>
-      {shown.map(([v, l]) => (
-        <div className="unit" key={l}>
-          <Digit value={String(v).padStart(2, '0')} />
-          <span className="lab">{l}</span>
-        </div>
+    <section className="hero" id="top" aria-roledescription="carousel"
+      onPointerMove={(e) => { mx.set(e.clientX / window.innerWidth - 0.5); my.set(e.clientY / window.innerHeight - 0.5); }}>
+      <AnimatePresence mode="sync">
+        <motion.div key={sl.key} className="slide" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.8 }}>
+          <motion.div className="bgword" style={{ x: wX }} initial={{ scale: 1.15, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 1.6, ease }}>{sl.word}</motion.div>
+          <div className="rim" />
+          <motion.div style={{ x: pX, position: 'absolute', inset: 0 }}>
+            <motion.img className="player" src={asset2(sl.cut)} alt=""
+              initial={{ x: '-20%', opacity: 0, scale: 1.06, filter: 'blur(10px)' }} animate={{ x: '-50%', opacity: 1, scale: 1, filter: 'blur(0px)' }}
+              exit={{ x: '-80%', opacity: 0, filter: 'blur(8px)' }} transition={{ duration: 1.2, ease }} />
+          </motion.div>
+          <div className="shade" />
+          <div className="copy">
+            <motion.div className="label" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3, duration: 0.8, ease }}>{sl.label}</motion.div>
+            <h1 className="display">
+              {sl.lines.map(([t, c], k) => (
+                <span className="ln" key={t}>
+                  <motion.span className={c === 'gold' ? 'gold' : ''} initial={{ y: '110%' }} animate={{ y: 0 }} transition={{ delay: 0.35 + k * 0.1, duration: 1, ease }}>{t}</motion.span>
+                </span>
+              ))}
+            </h1>
+            <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.75, duration: 0.8, ease }}>{sl.text}</motion.p>
+            <motion.div className="ctas" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.8, ease }}>
+              <a className="btn red" href={sl.cta[1]}>{sl.cta[0]}<Arrow /></a>
+              <a className="btn line plain" href={sl.cta2[1]}>{sl.cta2[0]}</a>
+              {sl.key === 'next' && nextMatch && <Countdown at={nextMatch.timestamp} />}
+            </motion.div>
+          </div>
+        </motion.div>
+      </AnimatePresence>
+
+
+      <motion.div className="frames" style={{ x: fX, y: fY }} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6, duration: 1.1, ease }}>
+        <svg className="lines" viewBox="0 0 520 480" aria-hidden>
+          {['M30 150 H-40', 'M282 200 H330 V232', 'M156 96 V40 H320', 'M36 336 V250', 'M476 410 V460 H260'].map((d, k) => (
+            <motion.path key={d} d={d} fill="none" stroke="#d9b25f" strokeWidth="1.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 1 + k * 0.12, duration: 1, ease }} />
+          ))}
+        </svg>
+        <a className="f-tile" href="#matches">
+          <div className="label">Season 2026</div>
+          <b>{record.won}</b>
+          <span>Wins from {record.played} games</span>
+        </a>
+        <button className="f-box" onClick={() => onStory(stories[0])}>
+          <h3>{stories[0].title}</h3>
+          <p>{stories[0].summary}</p>
+          <span className="more">Full story</span>
+        </button>
+        <a className="f-card" href="#live">
+          <div className="img"><img src={YT_THUMB} alt="" onError={(e) => { (e.target as HTMLImageElement).src = asset2('team-field.jpg'); }} /><span className="play" /></div>
+          <div className="t"><h4>Watch: Bezbets v {nextMatch?.opponent.replace(/ FC$/, '') ?? 'live'}</h4><span className="more">Live on BEZ TV</span></div>
+        </a>
+        <a className="f-sq" href="#gallery"><Camera size={18} /><span>Team<br />archive</span></a>
+      </motion.div>
+
+      <div className="dashes" role="tablist" aria-label="Slides">
+        {slides.map((s, k) => (
+          <button key={s.key} role="tab" aria-selected={k === i} aria-label={`Slide ${k + 1}: ${s.label}`} onClick={() => setI(k)}>
+            <i>{k < i ? <b /> : k === i ? <motion.b key={`${i}-${paused}`} initial={{ scaleX: 0 }} animate={{ scaleX: paused ? 0.15 : 1 }} transition={{ duration: paused ? 0.3 : SLIDE_MS / 1000, ease: 'linear' }} /> : null}</i>
+          </button>
+        ))}
+        <span className="n"><b>{String(i + 1).padStart(2, '0')}</b> / {String(slides.length).padStart(2, '0')}</span>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- feature strip ---------- */
+function Features() {
+  const items = [
+    { ic: <Tv size={24} />, h: 'Live on YouTube', p: 'Every home game streamed on BEZ TV, so nobody misses a minute.', href: '#live' },
+    { ic: <MapPin size={24} />, h: 'Free entry at Raylton', p: 'Raylton Recreation Club, Bulawayo. Bring your voice and your red.', href: MAPS },
+    { ic: <Users size={24} />, h: 'A club for Bulawayo', p: 'A social side built on friendship, discipline and Sunday football.', href: '#squad' },
+  ];
+  return (
+    <div className="features">
+      {items.map((f, k) => (
+        <motion.a key={f.h} className="feature" href={f.href} target={f.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer"
+          initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: k * 0.1, duration: 0.8, ease }}>
+          <span className="ic">{f.ic}</span>
+          <span><h3>{f.h}</h3><p>{f.p}</p><span className="bar" style={{ display: 'block' }} /></span>
+        </motion.a>
       ))}
     </div>
   );
 }
 
-/* ---------------- small interactions ---------------- */
-function Magnetic({ children, className, ...rest }: React.AnchorHTMLAttributes<HTMLAnchorElement>) {
-  const ref = useRef<HTMLAnchorElement>(null);
-  const x = useSpring(0, { stiffness: 220, damping: 18 }), y = useSpring(0, { stiffness: 220, damping: 18 });
-  const reduce = useReducedMotion();
-  return (
-    <motion.a ref={ref} className={className} style={{ x, y }} {...(rest as object)}
-      onPointerMove={(e) => {
-        if (reduce || !ref.current) return;
-        const r = ref.current.getBoundingClientRect();
-        x.set((e.clientX - r.left - r.width / 2) * 0.22); y.set((e.clientY - r.top - r.height / 2) * 0.3);
-      }}
-      onPointerLeave={() => { x.set(0); y.set(0); }}>
-      {children}
-    </motion.a>
-  );
-}
-
-function Rise({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
-  return (
-    <span className="mask">
-      <motion.span style={{ display: 'inherit' }} initial={{ y: '105%' }} animate={{ y: 0 }} transition={{ duration: 1.1, ease, delay }}>
-        {children}
-      </motion.span>
-    </span>
-  );
-}
-
-/* ---------------- sections ---------------- */
-function Nav({ onTop }: { onTop: boolean }) {
-  return (
-    <nav className={`nav ${onTop ? '' : 'solid'}`} aria-label="Main">
-      <a href="#top" aria-label="Bezbets FC home"><img className="crest" src={CREST} alt="" /></a>
-      <div className="links">
-        <a href="#form">Results</a>
-        <a href="#squad">Squad</a>
-        <a href="#stories">Stories</a>
-        <a href="#kit">Home kit</a>
-      </div>
-      <a className="live" href="#watch"><span className="dot" />Watch live</a>
-    </nav>
-  );
-}
-
-function Hero() {
-  const { scrollY } = useScroll();
-  const lineY = useTransform(scrollY, [0, 900], [0, 160]);
-  const lineScale = useTransform(scrollY, [0, 900], [1, 1.08]);
-  const textY = useTransform(scrollY, [0, 900], [0, -120]);
-  const fade = useTransform(scrollY, [0, 600], [1, 0]);
-  const m = nextMatch;
-  const date = m ? new Date(m.timestamp) : null;
-  const day = date?.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-  const time = date?.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Harare' });
-  return (
-    <header className="hero" id="top">
-      <div className="glow" />
-      <motion.img className="squadline" src={asset('squad-line.webp')} alt="Bezbets FC players in the red home kit"
-        style={{ y: lineY, scale: lineScale, transformOrigin: 'bottom center' }}
-        initial={{ opacity: 0, y: 80 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.6, ease, delay: 0.2 }} />
-      <motion.div className="when" style={{ opacity: fade }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9, duration: 1 }}>
-        {m ? (<><strong>{day}, {time}</strong>{m.stadiumName}, Bulawayo. Free entry.</>) : <strong>Season 2026</strong>}
-      </motion.div>
-      <motion.h1 style={{ y: textY }}>
-        <span className="home"><Rise>Bezbets</Rise></span>
-        {m && (
-          <span className="away">
-            <Rise delay={0.12}><span className="v">v</span></Rise>
-            <Rise delay={0.18}>{m.opponent.replace(/ FC$/, '')}</Rise>
-          </span>
-        )}
-      </motion.h1>
-      <motion.div className="foot" style={{ opacity: fade }} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.1, duration: 1, ease }}>
-        {m ? <Clock kickoff={m.timestamp} /> : <span />}
-        <div className="actions">
-          <Magnetic className="btn primary" href="#watch"><span className="dot" style={{ background: '#fff' }} />Watch the stream</Magnetic>
-          <Magnetic className="btn ghost" href="#form">See results</Magnetic>
-        </div>
-      </motion.div>
-    </header>
-  );
-}
-
-function Stream() {
-  const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end end'] });
-  const width = useTransform(scrollYProgress, [0.15, 0.62], ['58vw', '100vw']);
-  const radius = useTransform(scrollYProgress, [0.15, 0.62], [28, 0]);
-  const capOpacity = useTransform(scrollYProgress, [0.12, 0.3, 0.5], [0, 1, 0]);
-  return (
-    <section className="stream" id="watch" ref={ref} aria-label="Live stream">
-      <div className="stick">
-        <motion.div className="cap" style={{ opacity: capOpacity }}>
-          <h2>Can't make it to Raylton? Watch from anywhere.</h2>
-          <p>The match streams here from kick-off. If the player won't start, <a href={LIVE_URL} target="_blank" rel="noopener noreferrer">open it on YouTube</a>.</p>
-        </motion.div>
-        <motion.div className="frame" style={{ width, borderRadius: radius }}>
-          <iframe src={LIVE_EMBED} title={`Bezbets FC v ${nextMatch?.opponent ?? ''} live stream`} loading="lazy"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />
-        </motion.div>
-      </div>
-    </section>
-  );
-}
-
-function Form() {
-  const shown = results.slice(0, 6);
-  const words = ['None', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
-  const w = (n: number) => words[n] ?? String(n);
-  return (
-    <section className="paper section" id="form">
-      <p className="kicker">Results so far</p>
-      <h2 className="headline">{w(record.played)} played. {w(record.won)} won.</h2>
-      <div className="form-row">
-        {shown.map((m, i) => {
-          const us = ourGoals(m), them = theirGoals(m), won = us > them;
-          return (
-            <motion.article key={m.id} className={`result ${won ? 'won' : us === them ? 'drawn' : 'lost'}`}
-              initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-80px' }}
-              transition={{ duration: 0.9, ease, delay: i * 0.07 }}>
-              {won && <span className="won-mark" aria-hidden />}
-              <div className="date">{new Date(m.timestamp).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</div>
-              <div className="score" aria-label={`Bezbets ${us}, ${m.opponent} ${them}`}>{us}<span className="sep">–</span>{them}</div>
-              <div className="opp">{m.opponent}</div>
-              <div className="meta">{won ? 'Won' : us === them ? 'Drew' : 'Lost'}, {m.isHome ? 'home' : 'away'}</div>
-            </motion.article>
-          );
-        })}
-      </div>
-      <div className="tally">
-        <div><b>{record.scored}</b>goals scored</div>
-        <div><b>{record.conceded}</b>goals conceded</div>
-        <div><b>{record.lost}</b>{record.lost === 1 ? 'defeat' : 'defeats'}</div>
-      </div>
-    </section>
-  );
-}
-
+/* ---------- squad carousel ---------- */
 const ROLES = ['All', 'Goalkeeper', 'Defender', 'Midfielder', 'Forward'] as const;
-const roleLabel: Record<string, string> = { All: 'Everyone', Goalkeeper: 'Keepers', Defender: 'Defenders', Midfielder: 'Midfield', Forward: 'Forwards' };
+const RLABEL: Record<string, string> = { All: 'All players', Goalkeeper: 'Goalkeepers', Defender: 'Defenders', Midfielder: 'Midfielders', Forward: 'Forwards' };
 
-function SquadRail({ onOpen }: { onOpen: (p: Squad) => void }) {
+function useWidth() {
+  const [w, setW] = useState(() => window.innerWidth);
+  useEffect(() => { const f = () => setW(window.innerWidth); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, []);
+  return w;
+}
+
+function Squad({ onOpen }: { onOpen: (list: Player[], i: number) => void }) {
   const [role, setRole] = useState<(typeof ROLES)[number]>('All');
   const list = useMemo(() => {
     const l = role === 'All' ? squad : squad.filter((p) => p.roleGroup === role);
     return [...l].sort((a, b) => Number(!!b.cutout) - Number(!!a.cutout) || a.number - b.number);
   }, [role]);
-  const rail = useRef<HTMLDivElement>(null);
-  const drag = useRef({ down: false, x: 0, left: 0, moved: false });
-  const [dragging, setDragging] = useState(false);
+  const withCut = list.filter((p) => p.cutout).length;
+  const start = Math.min(3, Math.max(0, Math.floor(withCut / 2)));
+  const [active, setActive] = useState(start);
+  useEffect(() => setActive(start), [role, start]);
+  const n = list.length;
+  const go = useCallback((d: number) => setActive((a) => (a + d + n) % n), [n]);
+  const w = useWidth();
+  const reach = w > 1200 ? 3 : w > 760 ? 2 : 1;
+  const down = useRef<number | null>(null);
   return (
-    <section className="squad" id="squad">
-      <div className="head">
-        <div>
-          <p className="kicker">The squad</p>
-          <h2 className="headline">The faces behind the red shirt.</h2>
-        </div>
-        <div className="filters" role="group" aria-label="Filter by position">
-          {ROLES.map((r) => (
-            <button key={r} aria-pressed={role === r} onClick={() => { setRole(r); rail.current?.scrollTo({ left: 0, behavior: 'smooth' }); }}>
-              {role === r && <motion.span layoutId="pill" className="pill" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
-              <span>{roleLabel[r]}</span>
-            </button>
-          ))}
+    <section className="sec" id="squad">
+      <div className="sec-head">
+        <div><span className="label">First team</span><h2 className="display">The squad<span className="gold">.</span></h2></div>
+        <div className="arrows">
+          <button className="arrow" onClick={() => go(-1)} aria-label="Previous player"><ArrowLeft size={20} /></button>
+          <span className="counter"><b>{String(active + 1).padStart(2, '0')}</b> / {String(n).padStart(2, '0')}</span>
+          <button className="arrow" onClick={() => go(1)} aria-label="Next player"><ArrowRight size={20} /></button>
         </div>
       </div>
-      <div ref={rail} className={`rail ${dragging ? 'dragging' : ''}`}
-        onPointerDown={(e) => { if (e.pointerType !== 'mouse' || !rail.current) return; drag.current = { down: true, x: e.clientX, left: rail.current.scrollLeft, moved: false }; }}
-        onPointerMove={(e) => {
-          const d = drag.current; if (!d.down || !rail.current) return;
-          const dx = e.clientX - d.x; if (Math.abs(dx) > 5) { d.moved = true; setDragging(true); }
-          rail.current.scrollLeft = d.left - dx;
-        }}
-        onPointerUp={() => { drag.current.down = false; setDragging(false); }}
-        onPointerLeave={() => { drag.current.down = false; setDragging(false); }}
-        onKeyDown={(e) => {
-          if (!rail.current) return;
-          if (e.key === 'ArrowRight') rail.current.scrollBy({ left: 340, behavior: 'smooth' });
-          if (e.key === 'ArrowLeft') rail.current.scrollBy({ left: -340, behavior: 'smooth' });
-        }}>
-        <AnimatePresence mode="popLayout">
-          {list.map((p) => (
-            <motion.button layout key={p.id} className="card"
-              initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }}
-              transition={{ duration: 0.5, ease }}
-              onClick={(e) => { if (drag.current.moved) { e.preventDefault(); drag.current.moved = false; return; } onOpen(p); }}
-              aria-label={`${p.name}, number ${p.number}, ${p.position}. Open profile`}>
-              <div className="stage">
-                <span className="big" aria-hidden>{p.number}</span>
-                {p.cutout ? <img src={p.cutout} alt="" draggable={false} loading="lazy" />
-                  : p.photo ? <img className="photo" src={p.photo} alt="" draggable={false} loading="lazy" />
-                  : <span className="mono" aria-hidden>{p.name.split(' ').map((s) => s[0]).join('').slice(0, 2)}</span>}
+      <div className="squad-ctrl">
+        <div className="chips" role="group" aria-label="Filter by position">
+          {ROLES.map((r) => <button key={r} className="chip" aria-pressed={role === r} onClick={() => setRole(r)}>{RLABEL[r]}</button>)}
+        </div>
+      </div>
+      <div className="squad" tabIndex={0} aria-label="Player carousel. Use the arrow keys to move."
+        onKeyDown={(e) => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); if (e.key === 'Enter') onOpen(list, active); }}
+        onPointerDown={(e) => { down.current = e.clientX; }}
+        onPointerUp={(e) => { if (down.current === null) return; const dx = e.clientX - down.current; down.current = null; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); }}>
+        <div className="floor" />
+        {list.map((p, k) => {
+          let o = k - active; if (o > n / 2) o -= n; if (o < -n / 2) o += n;
+          if (Math.abs(o) > reach) return null;
+          const center = o === 0;
+          const cw = w > 760 ? 350 : 260;
+          const x = center ? -cw / 2 : o * (w > 760 ? 236 : 190) + Math.sign(o) * (w > 760 ? 70 : 20) - 115;
+          const nm = splitName(p.name);
+          return (
+            <motion.div key={p.id} className={`panel ${center ? 'center' : ''}`} style={{ zIndex: 10 - Math.abs(o) }}
+              initial={false} animate={{ x, opacity: center ? 1 : 1 - Math.abs(o) * 0.22, filter: center ? 'brightness(1)' : `brightness(${1 - Math.abs(o) * 0.16})` }}
+              transition={{ type: 'spring', stiffness: 170, damping: 24 }}
+              onClick={() => (center ? onOpen(list, k) : setActive(k))}
+              role="button" aria-label={center ? `Open ${p.name} profile` : `Show ${p.name}`}>
+              <div className="skew">
+                {p.cutout ? <img className="cut" src={p.cutout} alt="" draggable={false} loading="lazy" />
+                  : p.photo ? <img className="cut" src={p.photo} alt="" draggable={false} style={{ height: '100%', width: '140%', objectFit: 'cover' }} />
+                  : <span className="mono"><img src={CREST} alt="" /><b>{p.number}</b></span>}
+                <div className="shadow" />
               </div>
-              <div className="name">{p.name}</div>
-              <div className="pos"><b>{p.number}</b>{p.position}</div>
-            </motion.button>
-          ))}
-        </AnimatePresence>
+              {center ? (
+                <motion.div className="cap" key={p.id} initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7, ease }}>
+                  <div className="bigname">
+                    <span className="first">{nm.first || nm.last}<span className="sup">{p.number}</span></span>
+                    {nm.first && <span className="last">{nm.last}</span>}
+                  </div>
+                  <div className="pos">{p.position}</div>
+                </motion.div>
+              ) : (
+                <div className="cap"><div className="num">{p.number}</div><div className="nm">{p.name}</div></div>
+              )}
+            </motion.div>
+          );
+        })}
       </div>
-      <p className="rail-hint">Drag, scroll sideways or use the arrow keys. Choose a player to see their profile.</p>
     </section>
   );
 }
 
-function Stories({ onOpen }: { onOpen: (s: Story) => void }) {
-  const [active, setActive] = useState(0);
-  const list = stories.slice(0, 5);
+/* ---------- player profile ---------- */
+function Profile({ list, index, onClose, onMove }: { list: Player[]; index: number; onClose: () => void; onMove: (i: number) => void }) {
+  const p = list[index];
+  const nm = splitName(p.name);
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); if (e.key === 'ArrowRight') onMove((index + 1) % list.length); if (e.key === 'ArrowLeft') onMove((index - 1 + list.length) % list.length); };
+    document.addEventListener('keydown', k); document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', k); document.body.style.overflow = ''; };
+  }, [index, list.length, onClose, onMove]);
+  const keeper = p.roleGroup === 'Goalkeeper';
   return (
-    <section className="paper section" id="stories">
-      <p className="kicker">From the club</p>
-      <h2 className="headline">Every matchday, told properly.</h2>
-      <div className="stories-grid">
-        <div className="visual">
-          <AnimatePresence initial={false}>
-            <motion.img key={list[active].id} src={list[active].image} alt=""
-              initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}
-              transition={{ duration: 0.8, ease }} />
+    <>
+      <motion.div className="scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
+      <motion.div className="profile" role="dialog" aria-modal="true" aria-label={`${p.name} profile`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+        <button className="x" onClick={onClose} aria-label="Close profile" autoFocus><X size={22} /></button>
+        <div className="inner">
+          <div className="sub"><span>Profile</span><span>{p.roleGroup}</span><span>Number {p.number}</span><span>{p.nationality}</span></div>
+          <AnimatePresence mode="wait">
+            <motion.div key={p.id} className="stage" initial={{ opacity: 0, x: 60 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -60 }} transition={{ duration: 0.6, ease }}>
+              <motion.div className="frame" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 0.15, duration: 0.9, ease }} style={{ transformOrigin: 'left' }} />
+              <div className="glow" />
+              <svg className="streak" viewBox="0 0 600 700" preserveAspectRatio="none" aria-hidden>
+                {['M80 520 L190 470 L170 500 L320 420', 'M560 180 L470 260 L500 255 L400 360', 'M120 300 L260 330 L235 345 L380 360'].map((d, k) => (
+                  <motion.path key={d} d={d} fill="none" stroke={k === 1 ? '#d9b25f' : '#ff4b57'} strokeWidth="2" strokeLinecap="round"
+                    initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: [0, 1, 0.5] }} transition={{ delay: 0.4 + k * 0.15, duration: 0.9, ease }} />
+                ))}
+              </svg>
+              {p.cutout ? <img src={p.cutout} alt={p.name} /> : p.photo ? <img src={p.photo} alt={p.name} style={{ height: '80%', bottom: '6%' }} /> : null}
+              <div className="bigname">
+                {nm.first && <span className="first"><span className="sup">{p.number}</span>{nm.first}</span>}
+                <span className="last">{!nm.first && <span className="sup">{p.number}</span>}{nm.last}</span>
+              </div>
+            </motion.div>
           </AnimatePresence>
+          <motion.div className="side-cards" key={`c-${p.id}`} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.7, ease }}>
+            <div className="ptile">
+              <div><b>{p.appearances}</b><span>Apps</span></div>
+              <div><b>{keeper ? p.cleanSheets ?? 0 : p.goals}</b><span>{keeper ? 'Clean sheets' : 'Goals'}</span></div>
+              <div><b>{p.assists}</b><span>Assists</span></div>
+            </div>
+            <div className="pcard"><h4>{p.position}</h4><p>{p.bio}</p></div>
+            <div className="pbox">
+              <div><span>Shirt</span><b>{p.number}</b></div>
+              <div><span>Position</span><b>{p.roleGroup}</b></div>
+              {p.bestFoot && <div><span>Best foot</span><b>{p.bestFoot}</b></div>}
+              <div><span>Nationality</span><b>{p.nationality}</b></div>
+            </div>
+            <div className="pnav">
+              <button className="arrow" onClick={() => onMove((index - 1 + list.length) % list.length)} aria-label="Previous player"><ArrowLeft size={20} /></button>
+              <button className="arrow" onClick={() => onMove((index + 1) % list.length)} aria-label="Next player"><ArrowRight size={20} /></button>
+            </div>
+          </motion.div>
         </div>
-        <div>
-          {list.map((s, i) => (
-            <button key={s.id} className="story" data-active={i === active}
-              onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)} onClick={() => onOpen(s)}>
-              <div className="d">{s.date}</div>
-              <h3>{s.title}</h3>
-              <AnimatePresence initial={false}>
-                {i === active && (
-                  <motion.p initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.45, ease }}>
-                    {s.summary}
-                  </motion.p>
-                )}
-              </AnimatePresence>
-            </button>
-          ))}
-        </div>
-      </div>
-    </section>
+      </motion.div>
+    </>
   );
 }
 
-function Kit() {
-  const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
-  const y = useTransform(scrollYProgress, [0, 1], [120, -60]);
-  const ring = useTransform(scrollYProgress, [0, 1], [0.7, 1.25]);
+/* ---------- match centre ---------- */
+function Matches() {
+  const m = nextMatch;
+  const date = m ? new Date(m.timestamp) : null;
   return (
-    <section className="kit" id="kit" ref={ref}>
-      <div className="copy">
-        <h2>Red at home.</h2>
-        <p>The 2026 home shirt, worn at Raylton. Red body, white trim and the crest over the heart.</p>
-        <div className="actions">
-          <Magnetic className="btn dark" href={`${CLASSIC}#shop`}>Shop the home kit</Magnetic>
-        </div>
+    <section className="sec" id="matches">
+      <div className="sec-head">
+        <div><span className="label">Match centre</span><h2 className="display">Next up<span className="gold">.</span></h2></div>
+        <a className="link-all" href={`${CLASSIC}#fixtures`}>All fixtures <ArrowRight size={16} /></a>
       </div>
-      <div className="figure">
-        <motion.div className="ring" style={{ scale: ring }} />
-        <motion.img src={asset('home-kit.webp')} alt="Bezbets FC player in the red home kit" style={{ y }} loading="lazy" />
+      <div className="mc">
+        {m && date ? (
+          <motion.div className="next" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.9, ease }}>
+            <div className="bg"><img src={asset2('team-field.jpg')} alt="" /></div>
+            <div className="label gold">{m.competition}</div>
+            <div className="vs">
+              <div className="club"><img src={CREST} alt="Bezbets FC crest" /><b>Bezbets FC</b></div>
+              <div className="vsmark">VS</div>
+              <div className="club away"><img src={asset2(m.opponent.toLowerCase().startsWith('eastern') ? 'eastern-crest.jpg' : 'dental-crest.jpg')} alt={`${m.opponent} crest`} /><b>{m.opponent}</b></div>
+            </div>
+            <div>
+              <div className="meta">
+                <span><CalendarDays size={16} />{date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+                <span><Clock size={16} />{date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Harare' })}</span>
+                <span><MapPin size={16} />{m.stadiumName}</span>
+              </div>
+              <div className="row">
+                <Countdown at={m.timestamp} />
+                <a className="btn gold" href="#live">Watch live<Arrow /></a>
+              </div>
+            </div>
+          </motion.div>
+        ) : <div />}
+        <div className="results">
+          {results.slice(0, 6).map((r, k) => {
+            const us = ourGoals(r), them = theirGoals(r);
+            const res = us > them ? 'W' : us === them ? 'D' : 'L';
+            return (
+              <motion.div key={r.id} className={`res ${res}`} initial={{ opacity: 0, x: 30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: k * 0.06, duration: 0.7, ease }}>
+                <span className="k" />
+                <div>
+                  <div className="o">{r.opponent}</div>
+                  <div className="w">{new Date(r.timestamp).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}, {r.isHome ? 'home' : 'away'}</div>
+                </div>
+                <div className="s"><b aria-label={`Bezbets ${us}, ${r.opponent} ${them}`}>{us}–{them}</b><span className="tag">{res}</span></div>
+              </motion.div>
+            );
+          })}
+        </div>
       </div>
     </section>
   );
 }
 
+/* ---------- live stream ---------- */
+function Live() {
+  return (
+    <section className="sec" id="live">
+      <div className="live">
+        <div>
+          <span className="badge-live"><span className="dot" />BEZ TV live</span>
+          <h2 className="display">Can't make it?<br /><span className="gold">Watch it here.</span></h2>
+          <p>Bezbets FC v {nextMatch?.opponent ?? 'our next opponent'} streams live from kick-off. The player shows the countdown until we go live.</p>
+          <div className="ctas">
+            <a className="btn red" href={LIVE_URL} target="_blank" rel="noopener noreferrer">Open on YouTube<Arrow /></a>
+          </div>
+        </div>
+        <motion.div className="tv" initial={{ opacity: 0, scale: 0.94 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ duration: 1, ease }}>
+          <div className="frame">
+            <iframe src={LIVE_EMBED} title="Bezbets FC live stream" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- stats band ---------- */
+function Band() {
+  return (
+    <section className="sec">
+      <motion.div className="band" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.9, ease }}>
+        <div><h3 className="display">Season 2026<br /><span className="gold">in numbers</span></h3><p>Every game since the club's first friendly, counted from our match records.</p></div>
+        <div className="stat"><ShieldCheck size={28} /><CountUp to={record.played} /><span>Played</span></div>
+        <div className="stat"><Trophy size={28} /><CountUp to={record.won} /><span>Won</span></div>
+        <div className="stat"><Target size={28} /><CountUp to={record.scored} /><span>Goals scored</span></div>
+        <div className="stat"><CalendarDays size={28} /><CountUp to={record.lost} /><span>Lost</span></div>
+      </motion.div>
+    </section>
+  );
+}
+
+/* ---------- news ---------- */
+function News({ onOpen }: { onOpen: (s: Story) => void }) {
+  return (
+    <section className="sec" id="news">
+      <div className="sec-head">
+        <div><span className="label">Latest news</span><h2 className="display">From the club<span className="gold">.</span></h2></div>
+        <a className="link-all" href={`${CLASSIC}#news`}>All news <ArrowRight size={16} /></a>
+      </div>
+      <div className="cards">
+        {stories.slice(0, 4).map((s, k) => (
+          <motion.button key={s.id} className="ncard" onClick={() => onOpen(s)} initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: k * 0.08, duration: 0.8, ease }}>
+            <img src={s.image} alt="" loading="lazy" />
+            <div className="t"><div className="label">{s.category} · {s.date}</div><h3>{s.title}</h3><p>{s.summary}</p></div>
+          </motion.button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ---------- gallery ---------- */
+const GALLERY = [
+  ['first-xi.jpg', 'Bezbets FC first eleven before the Savemore Bullets game'],
+  ['scene-1.jpg', 'Match action on a Sunday afternoon'],
+  ['team-meeting.jpg', 'Team talk before kick-off'],
+  ['scene-savemore.jpg', 'Bezbets v Savemore Bullets'],
+  ['team-field.jpg', 'The team on the pitch'],
+  ['scene-2.jpg', 'Bezbets pressing high'],
+] as const;
+function Gallery({ onOpen }: { onOpen: (src: string, alt: string) => void }) {
+  return (
+    <section className="sec" id="gallery">
+      <div className="sec-head"><div><span className="label">Team archive</span><h2 className="display">Gallery<span className="gold">.</span></h2></div></div>
+      <div className="gallery">
+        {GALLERY.map(([f, alt], k) => (
+          <motion.button key={f} onClick={() => onOpen(asset2(f), alt)} aria-label={`Open photo: ${alt}`} initial={{ opacity: 0, scale: 0.96 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: k * 0.06, duration: 0.8, ease }}>
+            <img src={asset2(f)} alt={alt} loading="lazy" />
+          </motion.button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ---------- call to action + footer ---------- */
+function Cta() {
+  return (
+    <motion.section className="cta" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.9, ease }}>
+      <div className="bg"><img src={asset2('first-xi.jpg')} alt="" /></div>
+      <div><h2 className="display">Ready for <span className="gold">Sunday?</span></h2><p>Free entry at Raylton Recreation Club. Come early, wear red and back the boys.</p></div>
+      <div className="ctas">
+        <a className="btn gold" href={MAPS} target="_blank" rel="noopener noreferrer">Get directions<Arrow /></a>
+        <a className="btn line plain" href="#live">Watch live</a>
+      </div>
+    </motion.section>
+  );
+}
 function Footer() {
   return (
-    <footer className="footer">
-      <div className="top">
-        <div className="brand">
-          <img src={CREST} alt="Bezbets FC crest" />
-          <p>Bulawayo Bezbets FC. A social football club from Bulawayo, founded 2026.</p>
-        </div>
-        <div><h4>Club</h4><ul><li><a href="#form">Results</a></li><li><a href="#squad">Squad</a></li><li><a href="#stories">Stories</a></li></ul></div>
-        <div><h4>Matchday</h4><ul><li><a href="#watch">Live stream</a></li><li><a href={LIVE_URL} target="_blank" rel="noopener noreferrer">YouTube</a></li><li><a href={`${CLASSIC}#fixtures`}>Fixtures</a></li></ul></div>
-        <div><h4>More</h4><ul><li><a href={`${CLASSIC}#shop`}>Shop</a></li><li><a href={CLASSIC}>Classic site</a></li></ul></div>
+    <footer className="foot">
+      <div className="grid">
+        <div><img className="c" src={CREST} alt="Bezbets FC crest" /><p>Bulawayo Bezbets FC. A social football club from Bulawayo, founded 2026.</p></div>
+        <div><h4>Club</h4><ul><li><a href="#news">News</a></li><li><a href="#squad">Squad</a></li><li><a href="#gallery">Gallery</a></li></ul></div>
+        <div><h4>Matchday</h4><ul><li><a href="#matches">Match centre</a></li><li><a href="#live">BEZ TV live</a></li><li><a href={MAPS} target="_blank" rel="noopener noreferrer">Directions to Raylton</a></li></ul></div>
+        <div><h4>More</h4><ul><li><a href={`${CLASSIC}#shop`}>Shop</a></li><li><a href={LIVE_URL} target="_blank" rel="noopener noreferrer">YouTube</a></li><li><a href={CLASSIC}>Classic site</a></li></ul></div>
       </div>
-      <div className="bottom">
-        <span>© 2026 Bulawayo Bezbets FC</span>
-        <span className="sponsor">Sponsored by <img src={SPONSOR} alt="Bezbets" /></span>
-      </div>
-      <div className="wordmark" aria-hidden>BEZBETS</div>
+      <div className="base"><span>© 2026 Bulawayo Bezbets FC</span><span className="spons">Sponsored by <img src={asset2('sponsor.png')} alt="Bezbets" /></span></div>
     </footer>
   );
 }
 
-/* ---------------- overlays ---------------- */
-function Sheet({ open, onClose, light, label, children }: { open: boolean; onClose: () => void; light?: boolean; label: string; children: React.ReactNode }) {
+/* ---------- app ---------- */
+export default function App() {
+  const [solid, setSolid] = useState(false);
+  useEffect(() => { const f = () => setSolid(window.scrollY > 60); f(); window.addEventListener('scroll', f, { passive: true }); return () => window.removeEventListener('scroll', f); }, []);
+  const [prof, setProf] = useState<{ list: Player[]; i: number } | null>(null);
+  const [story, setStory] = useState<Story | null>(null);
+  const [photo, setPhoto] = useState<{ src: string; alt: string } | null>(null);
   useEffect(() => {
-    if (!open) return;
-    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    if (!story && !photo) return;
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { setStory(null); setPhoto(null); } };
     document.addEventListener('keydown', k); document.body.style.overflow = 'hidden';
     return () => { document.removeEventListener('keydown', k); document.body.style.overflow = ''; };
-  }, [open, onClose]);
-  return (
-    <AnimatePresence>
-      {open && (
-        <>
-          <motion.div className="scrim" onClick={onClose} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
-          <motion.div className={`sheet ${light ? 'light' : ''}`} role="dialog" aria-modal="true" aria-label={label}
-            initial={{ y: '100%', x: '-50%' }} animate={{ y: 0, x: '-50%' }} exit={{ y: '100%', x: '-50%' }}
-            transition={{ type: 'spring', stiffness: 260, damping: 32 }}>
-            <button className="close" onClick={onClose} aria-label="Close" autoFocus>×</button>
-            {children}
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
-  );
-}
-
-export default function App() {
-  const [player, setPlayer] = useState<Squad | null>(null);
-  const [story, setStory] = useState<Story | null>(null);
-  const [onTop, setOnTop] = useState(true);
-  useEffect(() => { const f = () => setOnTop(window.scrollY < 40); f(); window.addEventListener('scroll', f, { passive: true }); return () => window.removeEventListener('scroll', f); }, []);
-  const progress = useMotionValue(0);
-  const { scrollYProgress } = useScroll();
-  useEffect(() => scrollYProgress.on('change', (v) => progress.set(v)), [scrollYProgress, progress]);
+  }, [story, photo]);
 
   return (
     <>
-      <motion.div aria-hidden style={{ position: 'fixed', top: 0, left: 0, right: 0, height: 2, background: 'var(--gold)', transformOrigin: '0 50%', scaleX: progress, zIndex: 60 }} />
-      <Nav onTop={onTop} />
+      <div className="stadium" aria-hidden><div className="lamp l" /><div className="lamp r" /><div className="beam l" /><div className="beam r" /><div className="pitch" /><div className="grain" /></div>
+      <Top solid={solid} />
       <main>
-        <Hero />
-        <Stream />
-        <Form />
-        <SquadRail onOpen={setPlayer} />
-        <Stories onOpen={setStory} />
-        <Kit />
+        <Hero onStory={setStory} />
+        <Features />
+        <Squad onOpen={(list, i) => setProf({ list, i })} />
+        <Matches />
+        <Live />
+        <Band />
+        <News onOpen={setStory} />
+        <Gallery onOpen={(src, alt) => setPhoto({ src, alt })} />
+        <Cta />
       </main>
       <Footer />
 
-      <Sheet open={!!player} onClose={() => setPlayer(null)} label={player ? `${player.name} profile` : 'Player'}>
-        {player && (
-          <div className="player-sheet">
-            <div className="pic">
-              <span className="n" aria-hidden>{player.number}</span>
-              {player.cutout ? <img src={player.cutout} alt={player.name} /> : player.photo ? <img className="photo" src={player.photo} alt={player.name} /> : null}
-            </div>
-            <div className="info">
-              <h3>{player.name}</h3>
-              <div className="role">Number {player.number}, {player.position}</div>
-              <p className="bio">{player.bio}</p>
-              <div className="stats">
-                <div><b>{player.appearances}</b><span>Appearances</span></div>
-                {player.roleGroup === 'Goalkeeper'
-                  ? <div><b>{player.cleanSheets ?? 0}</b><span>Clean sheets</span></div>
-                  : <div><b>{player.goals}</b><span>Goals</span></div>}
-                <div><b>{player.assists}</b><span>Assists</span></div>
-              </div>
-            </div>
-          </div>
-        )}
-      </Sheet>
-
-      <Sheet open={!!story} onClose={() => setStory(null)} light label={story?.title ?? 'Story'}>
+      <AnimatePresence>
+        {prof && <Profile key="p" list={prof.list} index={prof.i} onClose={() => setProf(null)} onMove={(i) => setProf((v) => (v ? { ...v, i } : v))} />}
+      </AnimatePresence>
+      <AnimatePresence>
         {story && (
-          <article className="reader">
-            <p className="kicker">{story.date}</p>
-            <h3>{story.title}</h3>
-            <img src={story.image} alt="" />
-            {story.content.map((c, i) => <p key={i}>{c}</p>)}
-          </article>
+          <>
+            <motion.div className="scrim" key="s1" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setStory(null)} />
+            <motion.article className="reader" key="s2" role="dialog" aria-modal="true" aria-label={story.title} initial={{ opacity: 0, y: 60 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 60 }} transition={{ duration: 0.6, ease }}>
+              <button className="x" onClick={() => setStory(null)} aria-label="Close story" autoFocus><X size={22} /></button>
+              <img className="hero-img" src={story.image} alt="" />
+              <div className="body">
+                <div className="label gold">{story.category} · {story.date}</div>
+                <h3>{story.title}</h3>
+                {story.content.map((c, k) => <p key={k}>{c}</p>)}
+              </div>
+            </motion.article>
+          </>
         )}
-      </Sheet>
+      </AnimatePresence>
+      <AnimatePresence>
+        {photo && (
+          <>
+            <motion.div className="scrim" key="g1" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setPhoto(null)} />
+            <button className="x" onClick={() => setPhoto(null)} aria-label="Close photo" autoFocus><X size={22} /></button>
+            <motion.div className="lightbox" key="g2" initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.5, ease }}>
+              <img src={photo.src} alt={photo.alt} />
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
     </>
   );
 }
