@@ -21,6 +21,10 @@ export const IMG_PLACEHOLDER = `${import.meta.env.BASE_URL}assets/aistudio/image
 export const IMG_DENTAL_AWAY_DAY = `${import.meta.env.BASE_URL}assets/aistudio/WhatsApp_Image_2026-12-07_at_17.17.09_88a9d735.jpeg`;
 export const IMG_DENTAL_LINEUP_STAR = `${import.meta.env.BASE_URL}assets/aistudio/WhatsApp_Image_2026-12-12_at_16.15.16_8498e2b7.jpeg`;
 export const IMG_DENTAL_FULLTIME = `${import.meta.env.BASE_URL}assets/aistudio/fulltime-dental-fc-7-3-bezbets-fc.jpg`;
+export const IMG_EASTERN_HOME_DAY = `${import.meta.env.BASE_URL}assets/aistudio/home-fixture-eastern-fc-vs-bezbets-20-dec.jpg`;
+export const YOUTUBE_LIVE_ID = 'KTj010WoimE';
+export const YOUTUBE_LIVE_URL = 'https://www.youtube.com/live/KTj010WoimE';
+export const YOUTUBE_LIVE_EMBED = 'https://www.youtube-nocookie.com/embed/KTj010WoimE?rel=0&modestbranding=1';
 export const IMG_DENTAL_LINEUP_PITCH = `${import.meta.env.BASE_URL}assets/aistudio/WhatsApp_Image_2026-12-12_at_16.10.35_ca7b6dab.jpeg`;
 
 export const IMG_NBSZ_MATCHDAY_1 = `${import.meta.env.BASE_URL}assets/aistudio/WhatsApp_Image_2026-11-30_at_18.58.22_79355214.jpeg`;
@@ -504,6 +508,25 @@ export const COACHING_STAFF: CoachStaffMember[] = [
 
 export const MATCHES: Match[] = [
   {
+    id: 'm-eastern-dec20',
+    opponent: 'Eastern FC',
+    opponentShort: 'EAS',
+    opponentBadge: '🛡️',
+    competition: 'Bulawayo Home Fixture',
+    competitionShort: 'HOME DAY',
+    venue: 'Raylton Recreation Club, Bulawayo',
+    isHome: true,
+    date: 'Sunday, 20 December 2026',
+    time: '16:00 CAT',
+    timestamp: new Date('2026-12-20T16:00:00+02:00').getTime(),
+    status: 'upcoming',
+    stadiumName: 'Raylton Recreation Club',
+    round: 'Home Day · Bezbets FC vs Eastern FC · Live on YouTube',
+    ticketStatus: 'Free Entry',
+    posterImage: IMG_EASTERN_HOME_DAY,
+    actionImage: IMG_EASTERN_HOME_DAY,
+  },
+  {
     id: 'm-dental-dec13',
     opponent: 'Dental FC',
     opponentShort: 'DEN',
@@ -683,6 +706,23 @@ export const MATCHES: Match[] = [
 
 export const NEWS_ARTICLES: NewsArticle[] = [
   {
+    id: 'news-eastern-homeday',
+    title: 'Home Day: Bezbets FC host Eastern FC at Raylton, live on YouTube',
+    kicker: 'HOME DAY · SUN 20 DEC · 16:00HRS',
+    summary: 'Back in the red home kit, Bezbets FC welcome Eastern FC to Raylton Recreation Club this Sunday at 16:00. Can\'t make it? Watch the match live on YouTube.',
+    content: [
+      'Bulawayo Bezbets FC return to Raylton Recreation Club on Sunday 20 December 2026 to host Eastern FC, with kick-off at 16:00HRS.',
+      'After last week\'s away trip to Makokoba, the boys are back in the red home kit and looking to bounce back in front of their own supporters.',
+      'Entry is free. Supporters who cannot make it to Raylton can follow the match live on the club\'s YouTube stream: https://www.youtube.com/live/KTj010WoimE',
+    ],
+    category: 'First Team',
+    readTime: '1 min read',
+    date: '20 Dec 2026',
+    author: 'Matchday Desk',
+    image: IMG_EASTERN_HOME_DAY,
+    featured: true,
+  },
+  {
     id: 'news-dental-fulltime',
     title: 'Full Time at Makokoba: Dental FC 7-3 Bezbets FC',
     kicker: 'FULL TIME · DENTAL FC 7 – 3 BEZBETS FC',
@@ -697,7 +737,6 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     date: '13 Dec 2026',
     author: 'Matchday Desk',
     image: IMG_DENTAL_FULLTIME,
-    featured: true,
   },
   {
     id: 'news-dental-lineup',

@@ -5,6 +5,9 @@ import {
   SPONSOR_LOGO_IMAGE,
   IMG_TEAM_FIELD,
   IMG_DENTAL_FULLTIME,
+  IMG_EASTERN_HOME_DAY,
+  YOUTUBE_LIVE_EMBED,
+  YOUTUBE_LIVE_URL,
   IMG_DENTAL_AWAY_DAY,
   IMG_DENTAL_LINEUP_STAR,
 } from '../data/mockData';
@@ -24,7 +27,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   onWatchVideo,
   onOpenMatchCenter,
 }) => {
-  const [posterTab, setPosterTab] = useState<'result' | 'fixture' | 'lineup'>('result');
+  const [posterTab, setPosterTab] = useState<'live' | 'fixture' | 'result'>('live');
 
   return (
     <section className="bg-[#09090B] bg-dot-matrix pt-6 pb-12 sm:pb-16 border-b border-[#D4AF37]/15 relative overflow-hidden">
@@ -41,7 +44,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           <div className="lg:col-span-8 group relative rounded-xl overflow-hidden bg-[#121216] border border-[#D4AF37]/25 flex flex-col justify-end min-h-[460px] sm:min-h-[540px] shadow-2xl">
             <img
               src={IMG_TEAM_FIELD}
-              alt="Bezbets FC in action away at Dental FC"
+              alt="Bezbets FC squad on the pitch"
               referrerPolicy="no-referrer"
               className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
             />
@@ -55,7 +58,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 <span className="text-neutral-500">·</span>
                 <span className="text-neutral-200 flex items-center gap-1">
                   <MapPin className="w-3.5 h-3.5 text-[#D4AF37]" />
-                  St Columba&apos;s High, Makokoba
+                  Raylton Recreation Club
                 </span>
               </div>
 
@@ -76,13 +79,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   <ArrowUpRight className="w-4 h-4" />
                 </button>
 
-                <button
-                  onClick={() => onWatchVideo('v-1')}
+                <a
+                  href={YOUTUBE_LIVE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="px-5 py-3 text-xs sm:text-sm font-bold uppercase tracking-wider text-white bg-black/60 hover:bg-black/85 border border-[#D4AF37]/40 hover:border-[#F5C542] rounded-md transition-colors flex items-center gap-2 whitespace-nowrap shrink-0 backdrop-blur-sm"
                 >
-                  <Play className="w-4 h-4 text-[#F5C542] fill-current" />
-                  Watch on BEZ TV
-                </button>
+                  <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+                  Watch Live on YouTube
+                </a>
               </div>
             </div>
           </div>
@@ -93,19 +98,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <div className="bg-[#131318] rounded-xl border border-[#D4AF37]/25 p-4 shadow-lg space-y-3">
               <div className="flex items-center justify-between pb-2 border-b border-white/10">
                 <span className="font-athletic text-lg font-black uppercase tracking-tight text-white">
-                  Full Time · <span className="text-[#F5C542]">Dental FC 7-3</span>
+                  Home Day · <span className="text-[#F5C542]">Eastern FC</span>
                 </span>
                 <span className="text-[11px] font-bold uppercase text-[#F5C542] flex items-center gap-1 tabular-nums">
                   <Calendar className="w-3.5 h-3.5" />
-                  13 Dec · Final
+                  20 Dec · 16:00
                 </span>
               </div>
 
               <div className="grid grid-cols-3 gap-1 p-1 bg-[#0B0B0F] rounded-md border border-white/10">
                 {([
-                  ['result', 'Final Result'],
+                  ['live', 'Watch Live'],
                   ['fixture', 'Matchday'],
-                  ['lineup', 'Starting XI'],
+                  ['result', 'Last Result'],
                 ] as const).map(([key, label]) => (
                   <button
                     key={key}
@@ -122,19 +127,39 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </div>
 
               <div className="rounded-lg overflow-hidden border border-[#D4AF37]/20 bg-[#0A0A0D]">
-                <img
-                  src={posterTab === 'result' ? IMG_DENTAL_FULLTIME : posterTab === 'fixture' ? IMG_DENTAL_AWAY_DAY : IMG_DENTAL_LINEUP_STAR}
-                  alt={
-                    posterTab === 'result'
-                      ? 'Full time: Dental FC 7-3 Bezbets FC, Sunday 13 December 2026'
-                      : posterTab === 'fixture'
-                      ? "Dental FC vs Bezbets FC Sunday 13 December 15:30HRS St Columba's High School Grounds"
-                      : 'Bezbets FC Starting Lineup vs Dental FC featuring Star of the Matchday Kingdom Moyo'
-                  }
-                  referrerPolicy="no-referrer"
-                  className="w-full h-auto object-contain"
-                />
+                {posterTab === 'live' ? (
+                  <div className="aspect-video w-full">
+                    <iframe
+                      src={YOUTUBE_LIVE_EMBED}
+                      title="Bezbets FC vs Eastern FC live stream"
+                      className="w-full h-full"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      allowFullScreen
+                    />
+                  </div>
+                ) : (
+                  <img
+                    src={posterTab === 'fixture' ? IMG_EASTERN_HOME_DAY : IMG_DENTAL_FULLTIME}
+                    alt={
+                      posterTab === 'fixture'
+                        ? 'Bezbets FC vs Eastern FC, Sunday 20 December 2026, 16:00HRS, Raylton Recreation Club'
+                        : 'Full time: Dental FC 7-3 Bezbets FC, Sunday 13 December 2026'
+                    }
+                    referrerPolicy="no-referrer"
+                    className="w-full h-auto object-contain"
+                  />
+                )}
               </div>
+              {posterTab === 'live' && (
+                <a
+                  href={YOUTUBE_LIVE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block text-center text-[11px] font-bold uppercase tracking-wider text-neutral-400 hover:text-[#F5C542]"
+                >
+                  Stream not playing? Open it on YouTube ↗
+                </a>
+              )}
 
               <button
                 onClick={onOpenMatchCenter}
@@ -199,10 +224,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
           <div className="space-y-0.5 border-r border-white/10 pr-4 last:border-0">
             <div className="text-[11px] font-bold uppercase tracking-wider text-neutral-400">
-              Previous Result
+              Next Match
             </div>
             <div className="font-athletic text-xl font-black text-white tabular-nums truncate">
-              NBSZ 0 - 2 Bezbets <span className="text-xs font-semibold text-[#D4AF37]">Black &amp; Gold</span>
+              vs Eastern FC <span className="text-xs font-semibold text-[#D4AF37]">Sun 20 Dec · 16:00</span>
             </div>
           </div>
 

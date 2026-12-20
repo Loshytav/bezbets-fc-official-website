@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Play, Pause, Volume2, VolumeX, Maximize2, Sparkles, X, Clock, Eye } from 'lucide-react';
 import { VideoItem } from '../types/football';
+import { YOUTUBE_LIVE_EMBED, YOUTUBE_LIVE_URL } from '../data/mockData';
 
 interface BezPlusSectionProps {
   videos: VideoItem[];
@@ -36,6 +37,41 @@ export const BezPlusSection: React.FC<BezPlusSectionProps> = ({ videos }) => {
 
           <div className="text-neutral-400 text-xs max-w-sm sm:text-right">
             Real matchday footage from Portuguese Club, Raylton Recreation Centre, and touchline briefings.
+          </div>
+        </div>
+
+        {/* Live match stream */}
+        <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div className="lg:col-span-8 rounded-xl overflow-hidden border border-red-500/40 bg-black shadow-2xl">
+            <div className="aspect-video w-full">
+              <iframe
+                src={YOUTUBE_LIVE_EMBED}
+                title="Bezbets FC vs Eastern FC live stream"
+                className="w-full h-full"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+              />
+            </div>
+          </div>
+          <div className="lg:col-span-4 space-y-3">
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-red-600 text-white text-[11px] font-bold uppercase tracking-wider">
+              <span className="w-2 h-2 rounded-full bg-white animate-pulse" /> Live Stream
+            </div>
+            <h3 className="font-athletic text-3xl font-black uppercase leading-none">
+              Bezbets FC <span className="text-[#F5C542]">vs</span> Eastern FC
+            </h3>
+            <p className="text-neutral-300 text-sm">
+              Sunday 20 December 2026 · Kick-off 16:00HRS · Raylton Recreation Club, Bulawayo.
+              The stream goes live at kick-off. Until then the player shows the countdown.
+            </p>
+            <a
+              href={YOUTUBE_LIVE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-5 py-3 text-xs font-bold uppercase tracking-wider text-white bg-red-600 hover:bg-red-500 rounded-md transition-colors"
+            >
+              <Play className="w-4 h-4 fill-current" /> Watch on YouTube
+            </a>
           </div>
         </div>
 
