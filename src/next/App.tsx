@@ -66,7 +66,7 @@ function Top({ solid }: { solid: boolean }) {
         <a href="#live">BEZ TV</a>
         <a href="#gallery">Gallery</a>
       </nav>
-      <a className="livepill" href="#live"><span className="dot" />{streaming ? 'Watch live' : 'Watch replay'}</a>
+      <a className="livepill" href="#live"><span className="dot" /><span className="lp-w">Watch </span>{streaming ? 'live' : 'replay'}</a>
     </header>
   );
 }
