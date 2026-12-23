@@ -480,25 +480,52 @@ function News({ onOpen }: { onOpen: (s: Story) => void }) {
 }
 
 /* ---------- gallery ---------- */
-const GALLERY = [
+type Photo = { src: string; alt: string };
+const ARCHIVE: Photo[] = [
   ['first-xi.jpg', 'Bezbets FC first eleven before the Savemore Bullets game'],
   ['scene-1.jpg', 'Match action on a Sunday afternoon'],
   ['team-meeting.jpg', 'Team talk before kick-off'],
   ['scene-savemore.jpg', 'Bezbets v Savemore Bullets'],
   ['team-field.jpg', 'The team on the pitch'],
   ['scene-2.jpg', 'Bezbets pressing high'],
-] as const;
-function Gallery({ onOpen }: { onOpen: (src: string, alt: string) => void }) {
+].map(([f, alt]) => ({ src: asset2(f), alt }));
+const EASTERN_ALBUM: Photo[] = [
+  'A supporter enjoying the afternoon at Raylton',
+  'A supporter in the stands at Raylton',
+  'All smiles at Raylton',
+  'Thumbs up from the touchline',
+  'Matchday smiles at Raylton',
+  'Thumbs up before kick-off',
+  'The Bezbets keeper gloving up in the orange keeper kit',
+  'The Bezbets keeper getting ready for Eastern FC',
+].map((alt, k) => ({ src: asset2(`album-eastern/${String(k + 1).padStart(2, '0')}.jpg`), alt }));
+const ALBUMS = [
+  { key: 'eastern', label: 'Bezbets v Eastern FC', sub: 'Raylton, 20 Dec', photos: EASTERN_ALBUM, portrait: true },
+  { key: 'archive', label: 'Team archive', sub: 'Season 2026', photos: ARCHIVE, portrait: false },
+];
+function Gallery({ onOpen }: { onOpen: (list: Photo[], i: number) => void }) {
+  const [tab, setTab] = useState(ALBUMS[0].key);
+  const album = ALBUMS.find((a) => a.key === tab)!;
   return (
     <section className="sec" id="gallery">
-      <div className="sec-head"><div><span className="label">Team archive</span><h2 className="display">Gallery<span className="gold">.</span></h2></div></div>
-      <div className="gallery">
-        {GALLERY.map(([f, alt], k) => (
-          <motion.button key={f} onClick={() => onOpen(asset2(f), alt)} aria-label={`Open photo: ${alt}`} initial={{ opacity: 0, scale: 0.96 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: k * 0.06, duration: 0.8, ease }}>
-            <img src={asset2(f)} alt={alt} loading="lazy" />
-          </motion.button>
-        ))}
+      <div className="sec-head">
+        <div><span className="label">Matchday photos</span><h2 className="display">Gallery<span className="gold">.</span></h2></div>
+        <div className="chips" role="tablist" aria-label="Albums">
+          {ALBUMS.map((a) => (
+            <button key={a.key} role="tab" className="chip" aria-selected={tab === a.key} aria-pressed={tab === a.key} onClick={() => setTab(a.key)}>{a.label}</button>
+          ))}
+        </div>
       </div>
+      <p className="album-sub">{album.sub} · {album.photos.length} photos</p>
+      <AnimatePresence mode="wait">
+        <motion.div key={album.key} className={`gallery ${album.portrait ? 'portrait' : ''}`} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.5, ease }}>
+          {album.photos.map((p, k) => (
+            <motion.button key={p.src} onClick={() => onOpen(album.photos, k)} aria-label={`Open photo: ${p.alt}`} initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: k * 0.05, duration: 0.6, ease }}>
+              <img src={p.src} alt={p.alt} loading="lazy" />
+            </motion.button>
+          ))}
+        </motion.div>
+      </AnimatePresence>
     </section>
   );
 }
@@ -536,10 +563,13 @@ export default function App() {
   useEffect(() => { const f = () => setSolid(window.scrollY > 60); f(); window.addEventListener('scroll', f, { passive: true }); return () => window.removeEventListener('scroll', f); }, []);
   const [prof, setProf] = useState<{ list: Player[]; i: number } | null>(null);
   const [story, setStory] = useState<Story | null>(null);
-  const [photo, setPhoto] = useState<{ src: string; alt: string } | null>(null);
+  const [view, setView] = useState<{ list: Photo[]; i: number } | null>(null);
+  const photo = view ? view.list[view.i] : null;
+  const setPhoto = (_: null) => setView(null);
+  const step = (d: number) => setView((v) => (v ? { ...v, i: (v.i + d + v.list.length) % v.list.length } : v));
   useEffect(() => {
     if (!story && !photo) return;
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { setStory(null); setPhoto(null); } };
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { setStory(null); setPhoto(null); } if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); };
     document.addEventListener('keydown', k); document.body.style.overflow = 'hidden';
     return () => { document.removeEventListener('keydown', k); document.body.style.overflow = ''; };
   }, [story, photo]);
@@ -556,7 +586,7 @@ export default function App() {
         <Live />
         <Band />
         <News onOpen={setStory} />
-        <Gallery onOpen={(src, alt) => setPhoto({ src, alt })} />
+        <Gallery onOpen={(list, i) => setView({ list, i })} />
         <Cta />
       </main>
       <Footer />
@@ -586,7 +616,17 @@ export default function App() {
             <motion.div className="scrim" key="g1" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setPhoto(null)} />
             <button className="x" onClick={() => setPhoto(null)} aria-label="Close photo" autoFocus><X size={22} /></button>
             <motion.div className="lightbox" key="g2" initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.5, ease }}>
-              <img src={photo.src} alt={photo.alt} />
+              <AnimatePresence mode="wait">
+                <motion.img key={photo.src} src={photo.src} alt={photo.alt} initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.35, ease }} />
+              </AnimatePresence>
+              {view && view.list.length > 1 && (
+                <div className="lb-nav">
+                  <button className="arrow" onClick={() => step(-1)} aria-label="Previous photo"><ArrowLeft size={20} /></button>
+                  <span className="counter"><b>{String(view.i + 1).padStart(2, '0')}</b> / {String(view.list.length).padStart(2, '0')}</span>
+                  <button className="arrow" onClick={() => step(1)} aria-label="Next photo"><ArrowRight size={20} /></button>
+                </div>
+              )}
+              <p className="lb-cap">{photo.alt}</p>
             </motion.div>
           </>
         )}
