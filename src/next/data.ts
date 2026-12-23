@@ -8,9 +8,7 @@ export const asset = (p: string) => `${BASE}assets/next/${p}`;
 export const asset2 = (p: string) => `${BASE}assets/next2/${p}`;
 
 /** Cut-outs made from the December 2026 photo set; they take priority over the older ones. */
-const NEW_CUTS = ['p-tino', 'p-nigel', 'p-mandla', 'p-leeroy', 'p-diony', 'p-kingsley', 'p-mduduzi', 'p-michael', 'p-elias', 'p-moses', 'p-dion', 'p-stewart', 'p-tanaka', 'p-prince'];
-// New matchday photos for players who had no photo yet.
-const NEW_PHOTOS: Record<string, string> = { 'p-blessed': 'album-eastern/04.jpg' };
+const NEW_CUTS = ['p-tino', 'p-nigel', 'p-mandla', 'p-leeroy', 'p-diony', 'p-kingsley', 'p-mduduzi', 'p-michael', 'p-elias', 'p-moses', 'p-dion', 'p-stewart', 'p-tanaka', 'p-prince', 'p-blessed'];
 
 export const LIVE_EMBED = YOUTUBE_LIVE_EMBED;
 export const LIVE_URL = YOUTUBE_LIVE_URL;
@@ -35,7 +33,7 @@ export const record = results.reduce(
 export const squad = PLAYERS.filter((p) => !p.isCoach).map((p) => ({
   ...p,
   cutout: NEW_CUTS.includes(p.id) ? asset2(`cut/${p.id}.webp`) : PLAYER_CUTOUTS[p.id] ? fix(PLAYER_CUTOUTS[p.id]) : '',
-  photo: NEW_PHOTOS[p.id] ? asset2(NEW_PHOTOS[p.id]) : p.isPlaceholderPhoto ? '' : fix(p.image),
+  photo: p.isPlaceholderPhoto ? '' : fix(p.image),
 }));
 
 export { COACHING_STAFF } from '../data/mockData';
