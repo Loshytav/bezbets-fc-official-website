@@ -21,6 +21,7 @@ export const IMG_PLACEHOLDER = `${import.meta.env.BASE_URL}assets/aistudio/image
 export const IMG_DENTAL_AWAY_DAY = `${import.meta.env.BASE_URL}assets/aistudio/WhatsApp_Image_2026-12-07_at_17.17.09_88a9d735.jpeg`;
 export const IMG_DENTAL_LINEUP_STAR = `${import.meta.env.BASE_URL}assets/aistudio/WhatsApp_Image_2026-12-12_at_16.15.16_8498e2b7.jpeg`;
 export const IMG_DENTAL_FULLTIME = `${import.meta.env.BASE_URL}assets/aistudio/fulltime-dental-fc-7-3-bezbets-fc.jpg`;
+export const IMG_AMASTREETKIDZ_AWAY_DAY = `${import.meta.env.BASE_URL}assets/aistudio/away-fixture-amastreetkidz-vs-bezbets-24-dec.jpg`;
 export const IMG_EASTERN_FULLTIME = `${import.meta.env.BASE_URL}assets/aistudio/fulltime-bezbets-0-1-eastern-fc-20-dec.jpg`;
 export const IMG_EASTERN_HOME_DAY = `${import.meta.env.BASE_URL}assets/aistudio/home-fixture-eastern-fc-vs-bezbets-20-dec.jpg`;
 export const YOUTUBE_LIVE_ID = 'KTj010WoimE';
@@ -509,6 +510,25 @@ export const COACHING_STAFF: CoachStaffMember[] = [
 
 export const MATCHES: Match[] = [
   {
+    id: 'm-amastreetkidz-dec24',
+    opponent: 'FC Amastreetkidz',
+    opponentShort: 'AMA',
+    opponentBadge: '🦁',
+    competition: 'Bulawayo Away Fixture',
+    competitionShort: 'AWAY DAY',
+    venue: 'Hartsfield, Bulawayo',
+    isHome: false,
+    date: 'Thursday, 24 December 2026',
+    time: '15:00 CAT',
+    timestamp: new Date('2026-12-24T15:00:00+02:00').getTime(),
+    status: 'upcoming',
+    stadiumName: 'Hartsfield',
+    round: 'Away Day · FC Amastreetkidz vs Bezbets FC',
+    ticketStatus: 'Free Entry',
+    posterImage: IMG_AMASTREETKIDZ_AWAY_DAY,
+    actionImage: IMG_AMASTREETKIDZ_AWAY_DAY,
+  },
+  {
     id: 'm-eastern-dec20',
     opponent: 'Eastern FC',
     opponentShort: 'EAS',
@@ -709,6 +729,23 @@ export const MATCHES: Match[] = [
 
 export const NEWS_ARTICLES: NewsArticle[] = [
   {
+    id: 'news-amastreetkidz-preview',
+    title: 'Christmas Eve away day: FC Amastreetkidz v Bezbets FC at Hartsfield',
+    kicker: 'AWAY DAY · THU 24 DEC · 15:00HRS',
+    summary: 'Bezbets FC travel to Hartsfield on Christmas Eve to face FC Amastreetkidz, with kick-off at 15:00.',
+    content: [
+      'Bulawayo Bezbets FC are on the road on Thursday 24 December 2026, taking on FC Amastreetkidz at Hartsfield with kick-off at 15:00HRS.',
+      'After back-to-back defeats to Dental FC and Eastern FC, the boys are looking to bounce back and finish the year on a high.',
+      'Come out to Hartsfield and support the team.',
+    ],
+    category: 'First Team',
+    readTime: '1 min read',
+    date: '23 Dec 2026',
+    author: 'Matchday Desk',
+    image: IMG_AMASTREETKIDZ_AWAY_DAY,
+    featured: true,
+  },
+  {
     id: 'news-eastern-fulltime',
     title: 'Full Time at Raylton: Bezbets FC 0-1 Eastern FC',
     kicker: 'FULL TIME · BEZBETS FC 0 – 1 EASTERN FC',
@@ -724,7 +761,6 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     date: '20 Dec 2026',
     author: 'Matchday Desk',
     image: IMG_EASTERN_FULLTIME,
-    featured: true,
   },
   {
     id: 'news-eastern-homeday',

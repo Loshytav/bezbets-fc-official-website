@@ -7,6 +7,13 @@ const ease = [0.22, 1, 0.36, 1] as const;
 const CREST = asset('bez_red_cut.png');
 const CLASSIC = `${BASE}classic/`;
 const MAPS = 'https://www.google.com/maps/search/?api=1&query=Raylton+Sports+Club+Bulawayo';
+/** The YouTube stream on the site belongs to this match; other fixtures are not streamed. */
+const STREAMED_MATCH = 'm-eastern-dec20';
+const streaming = nextMatch?.id === STREAMED_MATCH;
+const streamOpp = (results.find((r) => r.id === STREAMED_MATCH) ?? nextMatch)?.opponent.replace(/ FC$/, '') ?? '';
+const NEXT_MAPS = !nextMatch ? MAPS : nextMatch.stadiumName.startsWith('Raylton') ? MAPS : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${nextMatch.stadiumName} Bulawayo`)}`;
+const CRESTS: Record<string, string> = { eastern: 'eastern-crest.jpg', dental: 'dental-crest.jpg', 'fc amastreetkidz': 'amastreetkidz-crest.png' };
+const crestFor = (name: string) => { const k = Object.keys(CRESTS).find((x) => name.toLowerCase().startsWith(x)); return k ? asset2(CRESTS[k]) : ''; };
 const YT_THUMB = `https://i.ytimg.com/vi/${LIVE_EMBED.split('/embed/')[1]?.split('?')[0]}/hqdefault.jpg`;
 type Player = (typeof squad)[number];
 type Story = (typeof stories)[number];
@@ -59,7 +66,7 @@ function Top({ solid }: { solid: boolean }) {
         <a href="#live">BEZ TV</a>
         <a href="#gallery">Gallery</a>
       </nav>
-      <a className="livepill" href="#live"><span className="dot" />{nextMatch ? 'Watch live' : 'Watch replay'}</a>
+      <a className="livepill" href="#live"><span className="dot" />{streaming ? 'Watch live' : 'Watch replay'}</a>
     </header>
   );
 }
@@ -74,8 +81,11 @@ function buildSlides(): Slide[] {
     s.push({
       key: 'next', label: `${nextMatch.isHome ? 'Home day' : 'Away day'} · ${nextMatch.opponent}`,
       lines: nextMatch.isHome ? [['RAYLTON', 'gold'], ['GOES RED', 'gold'], ['THIS SUNDAY.', 'white']] : [['ON THE', 'gold'], ['ROAD', 'gold'], ['AGAIN.', 'white']],
-      text: `Bezbets FC v ${nextMatch.opponent}, kick-off ${t} at ${nextMatch.stadiumName}. Free entry, or watch every minute live on YouTube.`,
-      cut: 'cut/hero-mavado.webp', word: 'MATCHDAY', cta: ['Watch live', '#live'], cta2: ['Match centre', '#matches'],
+      text: nextMatch.isHome
+        ? `Bezbets FC v ${nextMatch.opponent}, kick-off ${t} at ${nextMatch.stadiumName}. Free entry${streaming ? ', or watch every minute live on YouTube' : ''}.`
+        : `${nextMatch.opponent} v Bezbets FC, ${new Date(nextMatch.timestamp).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}, kick-off ${t} at ${nextMatch.stadiumName}. Come out and back the boys.`,
+      cut: 'cut/hero-mavado.webp', word: nextMatch.isHome ? 'MATCHDAY' : 'AWAY DAY',
+      cta: streaming ? ['Watch live', '#live'] : ['Match centre', '#matches'], cta2: streaming ? ['Match centre', '#matches'] : ['Get directions', NEXT_MAPS],
     });
   }
   if (last) {
@@ -132,7 +142,7 @@ function Hero({ onStory }: { onStory: (s: Story) => void }) {
             <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.75, duration: 0.8, ease }}>{sl.text}</motion.p>
             <motion.div className="ctas" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.8, ease }}>
               <a className="btn red" href={sl.cta[1]}>{sl.cta[0]}<Arrow /></a>
-              <a className="btn line plain" href={sl.cta2[1]}>{sl.cta2[0]}</a>
+              <a className="btn line plain" href={sl.cta2[1]} {...(sl.cta2[1].startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{sl.cta2[0]}</a>
               {sl.key === 'next' && nextMatch && <Countdown at={nextMatch.timestamp} />}
             </motion.div>
           </div>
@@ -158,7 +168,7 @@ function Hero({ onStory }: { onStory: (s: Story) => void }) {
         </button>
         <a className="f-card" href="#live">
           <div className="img"><img src={YT_THUMB} alt="" onError={(e) => { (e.target as HTMLImageElement).src = asset2('team-field.jpg'); }} /><span className="play" /></div>
-          <div className="t"><h4>{nextMatch ? `Watch: Bezbets v ${nextMatch.opponent.replace(/ FC$/, '')}` : `Replay: Bezbets v ${results[0]?.opponent.replace(/ FC$/, '') ?? ''}`}</h4><span className="more">{nextMatch ? 'Live on BEZ TV' : 'Watch on BEZ TV'}</span></div>
+          <div className="t"><h4>{streaming ? `Watch: Bezbets v ${streamOpp}` : `Replay: Bezbets v ${streamOpp}`}</h4><span className="more">{streaming ? 'Live on BEZ TV' : 'Watch on BEZ TV'}</span></div>
         </a>
         <a className="f-sq" href="#gallery"><Camera size={18} /><span>Team<br />archive</span></a>
       </motion.div>
@@ -351,10 +361,10 @@ function Matches() {
           <motion.div className="next" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.9, ease }}>
             <div className="bg"><img src={asset2('team-field.jpg')} alt="" /></div>
             <div className="label gold">{m.competition}</div>
-            <div className="vs">
+            <div className="vs" style={m.isHome ? undefined : { flexDirection: 'row-reverse' }}>
               <div className="club"><img src={CREST} alt="Bezbets FC crest" /><b>Bezbets FC</b></div>
               <div className="vsmark">VS</div>
-              <div className="club away"><img src={asset2(m.opponent.toLowerCase().startsWith('eastern') ? 'eastern-crest.jpg' : 'dental-crest.jpg')} alt={`${m.opponent} crest`} /><b>{m.opponent}</b></div>
+              <div className="club away">{crestFor(m.opponent) ? <img src={crestFor(m.opponent)} alt={`${m.opponent} crest`} style={crestFor(m.opponent).endsWith('.png') ? { background: 'none', padding: 0 } : undefined} /> : <span style={{ display: 'grid', placeItems: 'center', width: 124, height: 124, margin: '0 auto', border: '2px solid rgba(217,178,95,.5)', borderRadius: '50%', fontSize: 40, fontWeight: 900, color: 'var(--gold)' }}>{m.opponentShort}</span>}<b>{m.opponent}</b></div>
             </div>
             <div>
               <div className="meta">
@@ -364,7 +374,7 @@ function Matches() {
               </div>
               <div className="row">
                 <Countdown at={m.timestamp} />
-                <a className="btn gold" href="#live">Watch live<Arrow /></a>
+                {streaming ? <a className="btn gold" href="#live">Watch live<Arrow /></a> : <a className="btn gold" href={NEXT_MAPS} target="_blank" rel="noopener noreferrer">Get directions<Arrow /></a>}
               </div>
             </div>
           </motion.div>
@@ -408,8 +418,8 @@ function Live() {
     <section className="sec" id="live">
       <div className="live">
         <div>
-          <span className="badge-live"><span className="dot" />{nextMatch ? 'BEZ TV live' : 'BEZ TV replay'}</span>
-          {nextMatch ? (
+          <span className="badge-live"><span className="dot" />{streaming ? 'BEZ TV live' : 'BEZ TV replay'}</span>
+          {streaming && nextMatch ? (
             <>
               <h2 className="display">Can't make it?<br /><span className="gold">Watch it here.</span></h2>
               <p>Bezbets FC v {nextMatch.opponent} streams live from kick-off. The player shows the countdown until we go live.</p>
@@ -417,7 +427,7 @@ function Live() {
           ) : (
             <>
               <h2 className="display">Missed it?<br /><span className="gold">Watch it back.</span></h2>
-              <p>The full stream of Bezbets FC v {results[0]?.opponent} is here to watch again.</p>
+              <p>The full stream of Bezbets FC v {streamOpp} FC is here to watch again.</p>
             </>
           )}
           <div className="ctas">
@@ -498,10 +508,10 @@ function Cta() {
   return (
     <motion.section className="cta" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.9, ease }}>
       <div className="bg"><img src={asset2('first-xi.jpg')} alt="" /></div>
-      <div><h2 className="display">Ready for <span className="gold">Sunday?</span></h2><p>Free entry at Raylton Recreation Club. Come early, wear red and back the boys.</p></div>
+      <div><h2 className="display">Ready for <span className="gold">{nextMatch ? new Date(nextMatch.timestamp).toLocaleDateString('en-GB', { weekday: 'long' }) : 'Sunday'}?</span></h2><p>{nextMatch && !nextMatch.isHome ? `${nextMatch.opponent} v Bezbets FC at ${nextMatch.stadiumName}. Come out and back the boys.` : 'Free entry at Raylton Recreation Club. Come early, wear red and back the boys.'}</p></div>
       <div className="ctas">
-        <a className="btn gold" href={MAPS} target="_blank" rel="noopener noreferrer">Get directions<Arrow /></a>
-        <a className="btn line plain" href="#live">Watch live</a>
+        <a className="btn gold" href={NEXT_MAPS} target="_blank" rel="noopener noreferrer">Get directions<Arrow /></a>
+        <a className="btn line plain" href={streaming ? '#live' : '#matches'}>{streaming ? 'Watch live' : 'Match centre'}</a>
       </div>
     </motion.section>
   );
@@ -512,7 +522,7 @@ function Footer() {
       <div className="grid">
         <div><img className="c" src={CREST} alt="Bezbets FC crest" /><p>Bulawayo Bezbets FC. A social football club from Bulawayo, founded 2026.</p></div>
         <div><h4>Club</h4><ul><li><a href="#news">News</a></li><li><a href="#squad">Squad</a></li><li><a href="#gallery">Gallery</a></li></ul></div>
-        <div><h4>Matchday</h4><ul><li><a href="#matches">Match centre</a></li><li><a href="#live">BEZ TV live</a></li><li><a href={MAPS} target="_blank" rel="noopener noreferrer">Directions to Raylton</a></li></ul></div>
+        <div><h4>Matchday</h4><ul><li><a href="#matches">Match centre</a></li><li><a href="#live">BEZ TV live</a></li><li><a href={NEXT_MAPS} target="_blank" rel="noopener noreferrer">Directions to {nextMatch?.stadiumName ?? 'Raylton'}</a></li></ul></div>
         <div><h4>More</h4><ul><li><a href={`${CLASSIC}#shop`}>Shop</a></li><li><a href={LIVE_URL} target="_blank" rel="noopener noreferrer">YouTube</a></li><li><a href={CLASSIC}>Classic site</a></li></ul></div>
       </div>
       <div className="base"><span>© 2026 Bulawayo Bezbets FC</span><span className="spons">Sponsored by <img src={asset2('sponsor.png')} alt="Bezbets" /></span></div>
