@@ -498,6 +498,14 @@ const EASTERN_ALBUM: Photo[] = [
   'Thumbs up before kick-off',
   'The Bezbets keeper gloving up in the orange keeper kit',
   'The Bezbets keeper getting ready for Eastern FC',
+  'Gloves on: the Bezbets keeper ready for action',
+  'Number 10 in the black and gold',
+  'Thumbs up from number 10',
+  'Number 4, arms folded and ready',
+  'Number 4 in the black and gold',
+  'Number 5 all smiles after the game',
+  'Number 5 in the black and gold',
+  'Number 5, big smile, big personality',
 ].map((alt, k) => ({ src: asset2(`album-eastern/${String(k + 1).padStart(2, '0')}.jpg`), alt }));
 const ALBUMS = [
   { key: 'eastern', label: 'Bezbets v Eastern FC', sub: 'Raylton, 20 Dec', photos: EASTERN_ALBUM, portrait: true },
