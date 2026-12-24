@@ -7,7 +7,8 @@ export default defineConfig(() => {
   return {
     // GitHub Pages serves the site from /bezbets-fc-official-website/; absolute paths there let
     // both the main page and /classic/ find the same assets.
-    base: process.env.GITHUB_ACTIONS ? '/bezbets-fc-official-website/' : './',
+    // Cloudflare Pages (bezbetsfc.online) serves it from the domain root.
+    base: process.env.GITHUB_ACTIONS ? '/bezbets-fc-official-website/' : process.env.CF_PAGES ? '/' : './',
     plugins: [react(), tailwindcss()],
     build: {
       rollupOptions: {
