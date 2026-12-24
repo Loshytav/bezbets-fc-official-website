@@ -1,6 +1,12 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <script>
+      // The club site moved to bezbetsfc.online: send old GitHub Pages links there.
+      if (location.hostname === 'loshytav.github.io') {
+        location.replace('https://bezbetsfc.online' + location.pathname.replace(/^\/bezbets-fc-official-website/, '') + location.search + location.hash);
+      }
+    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Bezbets FC - Official Club Website</title>
@@ -22,6 +28,7 @@
     <meta property="og:type" content="website" />
     <meta name="description" content="Bulawayo Bezbets FC. Next match, live stream, results, squad and stories." />
     <meta name="theme-color" content="#000000" />
+      <link rel="canonical" href="https://bezbetsfc.online/" />
   </head>
   <body>
     <div id="root"></div>
