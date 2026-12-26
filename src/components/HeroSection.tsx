@@ -112,7 +112,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 {([
                   ['fixture', 'Next Match'],
                   ['live', 'Replay'],
-                  ['result', 'Last Result'],
+                  ['result', 'Eastern FT'],
                 ] as const).map(([key, label]) => (
                   <button
                     key={key}
@@ -220,7 +220,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               Latest Result
             </div>
             <div className="font-athletic text-xl font-black text-[#F5C542] tabular-nums truncate">
-              Bezbets 0 - 1 Eastern <span className="text-xs font-semibold text-neutral-400">Raylton</span>
+              Amastreetkidz 3 - 1 Bezbets <span className="text-xs font-semibold text-neutral-400">Hartsfield</span>
             </div>
           </div>
 
@@ -229,7 +229,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               Previous Result
             </div>
             <div className="font-athletic text-xl font-black text-white tabular-nums truncate">
-              Dental 7 - 3 Bezbets <span className="text-xs font-semibold text-[#D4AF37]">Makokoba</span>
+              Bezbets 0 - 1 Eastern <span className="text-xs font-semibold text-[#D4AF37]">Raylton</span>
             </div>
           </div>
 

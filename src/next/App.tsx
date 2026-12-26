@@ -84,7 +84,7 @@ function buildSlides(): Slide[] {
       key: 'next', label: nextMatch.neutral ? `Last match of the year · ${nextMatch.opponent}` : `${nextMatch.isHome ? 'Home day' : 'Away day'} · ${nextMatch.opponent}`,
       lines: nextMatch.neutral ? [['FINAL', 'gold'], ['SHOWDOWN.', 'white']] : nextMatch.isHome ? [['RAYLTON', 'gold'], ['GOES RED', 'gold'], ['THIS SUNDAY.', 'white']] : [['ON THE', 'gold'], ['ROAD', 'gold'], ['AGAIN.', 'white']],
       text: nextMatch.neutral
-        ? `Bezbets FC v ${nextMatch.opponent}, ${new Date(nextMatch.timestamp).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Harare' })}, kick-off ${t} at ${nextMatch.stadiumName}${streaming ? '. Live on YouTube too' : ''}.`
+        ? `Bezbets FC v ${nextMatch.opponent}, ${new Date(nextMatch.timestamp).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Harare' })}, kick-off ${t} at ${nextMatch.stadiumName}. Free entry${streaming ? ', or watch live on YouTube' : ''}.`
         : nextMatch.isHome
         ? `Bezbets FC v ${nextMatch.opponent}, kick-off ${t} at ${nextMatch.stadiumName}. Free entry${streaming ? ', or watch every minute live on YouTube' : ''}.`
         : `${nextMatch.opponent} v Bezbets FC, ${new Date(nextMatch.timestamp).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}, kick-off ${t} at ${nextMatch.stadiumName}. Come out and back the boys.`,
@@ -98,7 +98,7 @@ function buildSlides(): Slide[] {
     s.push({
       key: 'last', label: `Full time · ${last.isHome ? `Bezbets ${score} ${last.opponent}` : `${last.opponent} ${score} Bezbets`}`,
       lines: won ? [['ANOTHER', 'white'], ['WIN FOR', 'gold'], ['THE RED.', 'white']] : [['WE REGROUP.', 'white'], ['WE RISE.', 'gold'], ['WE GO AGAIN.', 'white']],
-      text: last.scorers?.length ? `Bezbets goals: ${last.scorers.filter((g) => g.team === 'bezbets').map((g) => `${g.player}${g.minute ? ` ${g.minute}'` : ''}`).join(', ')}.` : `${us > them ? 'Three points for the red.' : us === them ? 'A point on the board.' : 'Not our day.'} Thank you to every supporter who came out and everyone who watched the stream.`,
+      text: last.scorers?.length ? `Bezbets goals: ${last.scorers.filter((g) => g.team === 'bezbets').map((g) => `${g.player}${g.minute ? ` ${g.minute}'` : ''}`).join(', ')}.` : `${us > them ? 'Three points for the red.' : us === them ? 'A point on the board.' : 'Not our day.'} Thank you to every supporter who came out${last.id === REPLAY_MATCH ? ' and everyone who watched the stream' : ''}.`,
       cut: 'cut/hero-kingdom.webp', word: score, cta: ['Match report', '#news'], cta2: ['All results', '#matches'],
     });
   }
@@ -552,7 +552,7 @@ function Cta() {
   return (
     <motion.section className="cta" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.9, ease }}>
       <div className="bg"><img src={asset2('first-xi.jpg')} alt="" /></div>
-      <div><h2 className="display">Ready for <span className="gold">{nextMatch ? new Date(nextMatch.timestamp).toLocaleDateString('en-GB', { weekday: 'long' }) : 'Sunday'}?</span></h2><p>{nextMatch?.neutral ? `Bezbets FC v ${nextMatch.opponent} at ${nextMatch.stadiumName}. The last match of the year. Come out and back the boys.` : nextMatch && !nextMatch.isHome ? `${nextMatch.opponent} v Bezbets FC at ${nextMatch.stadiumName}. Come out and back the boys.` : 'Free entry at Raylton Recreation Club. Come early, wear red and back the boys.'}</p></div>
+      <div><h2 className="display">Ready for <span className="gold">{nextMatch ? new Date(nextMatch.timestamp).toLocaleDateString('en-GB', { weekday: 'long' }) : 'Sunday'}?</span></h2><p>{nextMatch?.neutral ? `Bezbets FC v ${nextMatch.opponent} at ${nextMatch.stadiumName}. The last match of the year. Entry is free, so come out and back the boys.` : nextMatch && !nextMatch.isHome ? `${nextMatch.opponent} v Bezbets FC at ${nextMatch.stadiumName}. Come out and back the boys.` : 'Free entry at Raylton Recreation Club. Come early, wear red and back the boys.'}</p></div>
       <div className="ctas">
         <a className="btn gold" href={NEXT_MAPS} target="_blank" rel="noopener noreferrer">Get directions<Arrow /></a>
         <a className="btn line plain" href={streaming ? '#live' : '#matches'}>{streaming ? 'Watch live' : 'Match centre'}</a>
