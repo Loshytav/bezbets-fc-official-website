@@ -47,6 +47,8 @@ export interface Match {
   competitionShort: string;
   venue: string;
   isHome: boolean;
+  /** Not billed as home or away (for example the year finale). isHome then only sets who is listed first. */
+  neutral?: boolean;
   date: string;
   time: string;
   timestamp: number;

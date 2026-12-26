@@ -1,18 +1,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, animate, motion, useInView, useMotionValue, useSpring, useTransform } from 'motion/react';
 import { ArrowLeft, ArrowRight, CalendarDays, Camera, Clock, MapPin, ShieldCheck, Target, Trophy, Tv, Users, X } from 'lucide-react';
-import { asset, asset2, BASE, LIVE_EMBED, LIVE_URL, nextMatch, ourGoals, record, results, squad, stories, theirGoals } from './data';
+import { asset, asset2, BASE, LIVE_EMBED, LIVE_URL, nextMatch, ourGoals, record, results, squad, stories, STREAMS_URL, theirGoals } from './data';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const CREST = asset('bez_red_cut.png');
 const CLASSIC = `${BASE}classic/`;
 const MAPS = 'https://www.google.com/maps/search/?api=1&query=Raylton+Sports+Club+Bulawayo';
-/** The YouTube stream on the site belongs to this match; other fixtures are not streamed. */
-const STREAMED_MATCH = 'm-eastern-dec20';
-const streaming = nextMatch?.id === STREAMED_MATCH;
-const streamOpp = (results.find((r) => r.id === STREAMED_MATCH) ?? nextMatch)?.opponent.replace(/ FC$/, '') ?? '';
+/** The embedded YouTube video is the replay of this match. */
+const REPLAY_MATCH = 'm-eastern-dec20';
+/** Upcoming matches that will be streamed on the BezBets TV channel. */
+const LIVE_MATCHES = ['m-africabet-dec27'];
+const streaming = !!nextMatch && LIVE_MATCHES.includes(nextMatch.id);
+const streamOpp = (streaming ? nextMatch : results.find((r) => r.id === REPLAY_MATCH))?.opponent.replace(/ FC$/, '') ?? '';
 const NEXT_MAPS = !nextMatch ? MAPS : nextMatch.stadiumName.startsWith('Raylton') ? MAPS : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${nextMatch.stadiumName} Bulawayo`)}`;
-const CRESTS: Record<string, string> = { eastern: 'eastern-crest.jpg', dental: 'dental-crest.jpg', 'fc amastreetkidz': 'amastreetkidz-crest.png' };
+const CRESTS: Record<string, string> = { africabet: 'africabet-crest.png', eastern: 'eastern-crest.jpg', dental: 'dental-crest.jpg', 'fc amastreetkidz': 'amastreetkidz-crest.png' };
 const crestFor = (name: string) => { const k = Object.keys(CRESTS).find((x) => name.toLowerCase().startsWith(x)); return k ? asset2(CRESTS[k]) : ''; };
 const YT_THUMB = `https://i.ytimg.com/vi/${LIVE_EMBED.split('/embed/')[1]?.split('?')[0]}/hqdefault.jpg`;
 type Player = (typeof squad)[number];
@@ -79,12 +81,14 @@ function buildSlides(): Slide[] {
   if (nextMatch) {
     const t = new Date(nextMatch.timestamp).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Harare' });
     s.push({
-      key: 'next', label: `${nextMatch.isHome ? 'Home day' : 'Away day'} · ${nextMatch.opponent}`,
-      lines: nextMatch.isHome ? [['RAYLTON', 'gold'], ['GOES RED', 'gold'], ['THIS SUNDAY.', 'white']] : [['ON THE', 'gold'], ['ROAD', 'gold'], ['AGAIN.', 'white']],
-      text: nextMatch.isHome
+      key: 'next', label: nextMatch.neutral ? `Last match of the year · ${nextMatch.opponent}` : `${nextMatch.isHome ? 'Home day' : 'Away day'} · ${nextMatch.opponent}`,
+      lines: nextMatch.neutral ? [['FINAL', 'gold'], ['SHOWDOWN.', 'white']] : nextMatch.isHome ? [['RAYLTON', 'gold'], ['GOES RED', 'gold'], ['THIS SUNDAY.', 'white']] : [['ON THE', 'gold'], ['ROAD', 'gold'], ['AGAIN.', 'white']],
+      text: nextMatch.neutral
+        ? `Bezbets FC v ${nextMatch.opponent}, ${new Date(nextMatch.timestamp).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Harare' })}, kick-off ${t} at ${nextMatch.stadiumName}${streaming ? '. Live on YouTube too' : ''}.`
+        : nextMatch.isHome
         ? `Bezbets FC v ${nextMatch.opponent}, kick-off ${t} at ${nextMatch.stadiumName}. Free entry${streaming ? ', or watch every minute live on YouTube' : ''}.`
         : `${nextMatch.opponent} v Bezbets FC, ${new Date(nextMatch.timestamp).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}, kick-off ${t} at ${nextMatch.stadiumName}. Come out and back the boys.`,
-      cut: 'cut/hero-mavado.webp', word: nextMatch.isHome ? 'MATCHDAY' : 'AWAY DAY',
+      cut: nextMatch.neutral ? 'cut/p-tanaka.webp' : 'cut/hero-mavado.webp', word: nextMatch.neutral ? 'FINALE' : nextMatch.isHome ? 'MATCHDAY' : 'AWAY DAY',
       cta: streaming ? ['Watch live', '#live'] : ['Match centre', '#matches'], cta2: streaming ? ['Match centre', '#matches'] : ['Get directions', NEXT_MAPS],
     });
   }
@@ -167,7 +171,7 @@ function Hero({ onStory }: { onStory: (s: Story) => void }) {
           <span className="more">Full story</span>
         </button>
         <a className="f-card" href="#live">
-          <div className="img"><img src={YT_THUMB} alt="" onError={(e) => { (e.target as HTMLImageElement).src = asset2('team-field.jpg'); }} /><span className="play" /></div>
+          <div className="img"><img src={streaming ? asset2('live-showdown.jpg') : YT_THUMB} alt="" onError={(e) => { (e.target as HTMLImageElement).src = asset2('team-field.jpg'); }} /><span className="play" /></div>
           <div className="t"><h4>{streaming ? `Watch: Bezbets v ${streamOpp}` : `Replay: Bezbets v ${streamOpp}`}</h4><span className="more">{streaming ? 'Live on BEZ TV' : 'Watch on BEZ TV'}</span></div>
         </a>
         <a className="f-sq" href="#gallery"><Camera size={18} /><span>Team<br />archive</span></a>
@@ -400,7 +404,7 @@ function Matches() {
                 <span className="k" />
                 <div>
                   <div className="o">{r.opponent}</div>
-                  <div className="w">{new Date(r.timestamp).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}, {r.isHome ? 'home' : 'away'}</div>
+                  <div className="w">{new Date(r.timestamp).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}, {r.neutral ? r.stadiumName : r.isHome ? 'home' : 'away'}</div>
                 </div>
                 <div className="s"><b aria-label={`Bezbets ${us}, ${r.opponent} ${them}`}>{us}–{them}</b><span className="tag">{res}</span></div>
               </motion.div>
@@ -422,7 +426,7 @@ function Live() {
           {streaming && nextMatch ? (
             <>
               <h2 className="display">Can't make it?<br /><span className="gold">Watch it here.</span></h2>
-              <p>Bezbets FC v {nextMatch.opponent} streams live from kick-off. The player shows the countdown until we go live.</p>
+              <p>Bezbets FC v {nextMatch.opponent} streams live on the BezBets TV channel from kick-off, {new Date(nextMatch.timestamp).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'Africa/Harare' })} at {new Date(nextMatch.timestamp).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Harare' })}.</p>
             </>
           ) : (
             <>
@@ -431,12 +435,17 @@ function Live() {
             </>
           )}
           <div className="ctas">
-            <a className="btn red" href={LIVE_URL} target="_blank" rel="noopener noreferrer">Open on YouTube<Arrow /></a>
+            <a className="btn red" href={streaming ? STREAMS_URL : LIVE_URL} target="_blank" rel="noopener noreferrer">Open on YouTube<Arrow /></a>
           </div>
         </div>
         <motion.div className="tv" initial={{ opacity: 0, scale: 0.94 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ duration: 1, ease }}>
           <div className="frame">
-            <iframe src={LIVE_EMBED} title="Bezbets FC live stream" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />
+            {streaming ? (
+              <a className="tv-link" href={STREAMS_URL} target="_blank" rel="noopener noreferrer" aria-label={`Watch Bezbets FC v ${nextMatch!.opponent} on the BezBets TV YouTube channel`}>
+                <img src={asset2('live-showdown.jpg')} alt="" />
+                <span className="play" />
+              </a>
+            ) : <iframe src={LIVE_EMBED} title="Bezbets FC live stream" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />}
           </div>
         </motion.div>
       </div>
@@ -543,7 +552,7 @@ function Cta() {
   return (
     <motion.section className="cta" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.9, ease }}>
       <div className="bg"><img src={asset2('first-xi.jpg')} alt="" /></div>
-      <div><h2 className="display">Ready for <span className="gold">{nextMatch ? new Date(nextMatch.timestamp).toLocaleDateString('en-GB', { weekday: 'long' }) : 'Sunday'}?</span></h2><p>{nextMatch && !nextMatch.isHome ? `${nextMatch.opponent} v Bezbets FC at ${nextMatch.stadiumName}. Come out and back the boys.` : 'Free entry at Raylton Recreation Club. Come early, wear red and back the boys.'}</p></div>
+      <div><h2 className="display">Ready for <span className="gold">{nextMatch ? new Date(nextMatch.timestamp).toLocaleDateString('en-GB', { weekday: 'long' }) : 'Sunday'}?</span></h2><p>{nextMatch?.neutral ? `Bezbets FC v ${nextMatch.opponent} at ${nextMatch.stadiumName}. The last match of the year. Come out and back the boys.` : nextMatch && !nextMatch.isHome ? `${nextMatch.opponent} v Bezbets FC at ${nextMatch.stadiumName}. Come out and back the boys.` : 'Free entry at Raylton Recreation Club. Come early, wear red and back the boys.'}</p></div>
       <div className="ctas">
         <a className="btn gold" href={NEXT_MAPS} target="_blank" rel="noopener noreferrer">Get directions<Arrow /></a>
         <a className="btn line plain" href={streaming ? '#live' : '#matches'}>{streaming ? 'Watch live' : 'Match centre'}</a>

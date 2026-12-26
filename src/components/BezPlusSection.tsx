@@ -55,14 +55,14 @@ export const BezPlusSection: React.FC<BezPlusSectionProps> = ({ videos }) => {
           </div>
           <div className="lg:col-span-4 space-y-3">
             <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-red-600 text-white text-[11px] font-bold uppercase tracking-wider">
-              <span className="w-2 h-2 rounded-full bg-white animate-pulse" /> Live Stream
+              <span className="w-2 h-2 rounded-full bg-white animate-pulse" /> Replay
             </div>
             <h3 className="font-athletic text-3xl font-black uppercase leading-none">
               Bezbets FC <span className="text-[#F5C542]">vs</span> Eastern FC
             </h3>
             <p className="text-neutral-300 text-sm">
               Sunday 20 December 2026 · Kick-off 16:00HRS · Raylton Recreation Club, Bulawayo.
-              The stream goes live at kick-off. Until then the player shows the countdown.
+              Watch the full stream again here.
             </p>
             <a
               href={YOUTUBE_LIVE_URL}

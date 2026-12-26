@@ -1,4 +1,4 @@
-import { MATCHES, PLAYERS, NEWS_ARTICLES, YOUTUBE_LIVE_EMBED, YOUTUBE_LIVE_URL, SPONSOR_LOGO_IMAGE } from '../data/mockData';
+import { MATCHES, PLAYERS, NEWS_ARTICLES, YOUTUBE_LIVE_EMBED, YOUTUBE_LIVE_URL, YOUTUBE_STREAMS_URL, SPONSOR_LOGO_IMAGE } from '../data/mockData';
 import { PLAYER_CUTOUTS } from '../data/cutouts';
 import type { Match } from '../types/football';
 
@@ -12,6 +12,7 @@ const NEW_CUTS = ['p-tino', 'p-nigel', 'p-mandla', 'p-leeroy', 'p-diony', 'p-kin
 
 export const LIVE_EMBED = YOUTUBE_LIVE_EMBED;
 export const LIVE_URL = YOUTUBE_LIVE_URL;
+export const STREAMS_URL = YOUTUBE_STREAMS_URL;
 export const SPONSOR = fix(SPONSOR_LOGO_IMAGE);
 
 export const ourGoals = (m: Match) => (m.isHome ? m.homeScore ?? 0 : m.awayScore ?? 0);

@@ -7,6 +7,7 @@ import {
   IMG_DENTAL_FULLTIME,
   IMG_EASTERN_HOME_DAY,
   IMG_EASTERN_FULLTIME,
+  IMG_AFRICABET_SHOWDOWN,
   YOUTUBE_LIVE_EMBED,
   YOUTUBE_LIVE_URL,
   IMG_DENTAL_AWAY_DAY,
@@ -28,7 +29,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   onWatchVideo,
   onOpenMatchCenter,
 }) => {
-  const [posterTab, setPosterTab] = useState<'live' | 'fixture' | 'result'>('live');
+  const [posterTab, setPosterTab] = useState<'live' | 'fixture' | 'result'>('fixture');
 
   return (
     <section className="bg-[#09090B] bg-dot-matrix pt-6 pb-12 sm:pb-16 border-b border-[#D4AF37]/15 relative overflow-hidden">
@@ -99,18 +100,18 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <div className="bg-[#131318] rounded-xl border border-[#D4AF37]/25 p-4 shadow-lg space-y-3">
               <div className="flex items-center justify-between pb-2 border-b border-white/10">
                 <span className="font-athletic text-lg font-black uppercase tracking-tight text-white">
-                  Full Time · <span className="text-[#F5C542]">0-1 Eastern FC</span>
+                  Final <span className="text-[#F5C542]">Showdown</span>
                 </span>
                 <span className="text-[11px] font-bold uppercase text-[#F5C542] flex items-center gap-1 tabular-nums">
                   <Calendar className="w-3.5 h-3.5" />
-                  20 Dec · Final
+                  27 Dec · 16:00
                 </span>
               </div>
 
               <div className="grid grid-cols-3 gap-1 p-1 bg-[#0B0B0F] rounded-md border border-white/10">
                 {([
+                  ['fixture', 'Next Match'],
                   ['live', 'Replay'],
-                  ['fixture', 'Full Time'],
                   ['result', 'Last Result'],
                 ] as const).map(([key, label]) => (
                   <button
@@ -140,11 +141,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   </div>
                 ) : (
                   <img
-                    src={posterTab === 'fixture' ? IMG_EASTERN_FULLTIME : IMG_DENTAL_FULLTIME}
+                    src={posterTab === 'fixture' ? IMG_AFRICABET_SHOWDOWN : IMG_EASTERN_FULLTIME}
                     alt={
                       posterTab === 'fixture'
-                        ? 'Full time: Bezbets FC 0-1 Eastern FC, Sunday 20 December 2026, Raylton Recreation Club'
-                        : 'Full time: Dental FC 7-3 Bezbets FC, Sunday 13 December 2026'
+                        ? 'Final Showdown: Bezbets FC v AfricaBet Bulawayo FC, Sunday 27 December 2026, 16:00, Raylton Recreation Club'
+                        : 'Full time: Bezbets FC 0-1 Eastern FC, Sunday 20 December 2026, Raylton Recreation Club'
                     }
                     referrerPolicy="no-referrer"
                     className="w-full h-auto object-contain"

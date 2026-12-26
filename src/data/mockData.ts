@@ -24,6 +24,9 @@ export const IMG_DENTAL_FULLTIME = `${import.meta.env.BASE_URL}assets/aistudio/f
 export const IMG_AMASTREETKIDZ_AWAY_DAY = `${import.meta.env.BASE_URL}assets/aistudio/away-fixture-amastreetkidz-vs-bezbets-24-dec.jpg`;
 export const IMG_EASTERN_FULLTIME = `${import.meta.env.BASE_URL}assets/aistudio/fulltime-bezbets-0-1-eastern-fc-20-dec.jpg`;
 export const IMG_EASTERN_HOME_DAY = `${import.meta.env.BASE_URL}assets/aistudio/home-fixture-eastern-fc-vs-bezbets-20-dec.jpg`;
+export const IMG_AFRICABET_SHOWDOWN = `${import.meta.env.BASE_URL}assets/aistudio/final-showdown-bezbets-vs-africabet-27-dec.jpg`;
+/** Channel page that lists live and upcoming streams. */
+export const YOUTUBE_STREAMS_URL = 'https://www.youtube.com/@bezbets/streams';
 export const YOUTUBE_LIVE_ID = 'KTj010WoimE';
 export const YOUTUBE_LIVE_URL = 'https://www.youtube.com/live/KTj010WoimE';
 export const YOUTUBE_LIVE_EMBED = 'https://www.youtube-nocookie.com/embed/KTj010WoimE?rel=0&modestbranding=1';
@@ -508,7 +511,27 @@ export const COACHING_STAFF: CoachStaffMember[] = [
   },
 ];
 
-export const MATCHES: Match[] = [
+const ALL_MATCHES: Match[] = [
+  {
+    id: 'm-africabet-dec27',
+    opponent: 'AfricaBet Bulawayo FC',
+    opponentShort: 'AFB',
+    opponentBadge: '👑',
+    competition: 'Final Showdown · Last match of 2026',
+    competitionShort: 'YEAR FINALE',
+    venue: 'Raylton Recreation Club, Bulawayo',
+    isHome: true,
+    neutral: true,
+    date: 'Sunday, 27 December 2026',
+    time: '16:00 CAT',
+    timestamp: new Date('2026-12-27T16:00:00+02:00').getTime(),
+    status: 'upcoming',
+    stadiumName: 'Raylton Recreation Club',
+    round: 'Final Showdown · Bezbets FC vs AfricaBet Bulawayo FC',
+    ticketStatus: 'Free Entry',
+    posterImage: IMG_AFRICABET_SHOWDOWN,
+    actionImage: IMG_AFRICABET_SHOWDOWN,
+  },
   {
     id: 'm-amastreetkidz-dec24',
     opponent: 'FC Amastreetkidz',
@@ -727,7 +750,27 @@ export const MATCHES: Match[] = [
   },
 ];
 
+/** A match whose kick-off was over four hours ago is no longer 'upcoming'; it stays hidden until its result is entered. */
+export const MATCHES: Match[] = ALL_MATCHES.filter((m) => m.status === 'finished' || m.timestamp + 4 * 3600e3 > Date.now());
+
 export const NEWS_ARTICLES: NewsArticle[] = [
+  {
+    id: 'news-africabet-showdown',
+    title: 'Final Showdown: Bezbets FC v AfricaBet Bulawayo FC',
+    kicker: 'YEAR FINALE · SUN 27 DEC · 16:00HRS',
+    summary: 'The last match of 2026. Bezbets FC face AfricaBet Bulawayo FC at Raylton on Sunday, with kick-off at 16:00.',
+    content: [
+      'One last match before 2026 is done. Bulawayo Bezbets FC take on AfricaBet Bulawayo FC on Sunday 27 December 2026 at Raylton Recreation Club, with kick-off at 16:00HRS.',
+      'Bezbets will be in black and gold, AfricaBet in red and white.',
+      'Bring your friends, bring your family and bring your voice. If you cannot make it, the match streams live on the BezBets TV YouTube channel.',
+    ],
+    category: 'First Team',
+    readTime: '1 min read',
+    date: '26 Dec 2026',
+    author: 'Matchday Desk',
+    image: IMG_AFRICABET_SHOWDOWN,
+    featured: true,
+  },
   {
     id: 'news-amastreetkidz-preview',
     title: 'Christmas Eve away day: FC Amastreetkidz v Bezbets FC at Hartsfield',
@@ -743,7 +786,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     date: '23 Dec 2026',
     author: 'Matchday Desk',
     image: IMG_AMASTREETKIDZ_AWAY_DAY,
-    featured: true,
+    featured: false,
   },
   {
     id: 'news-eastern-fulltime',
